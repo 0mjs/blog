@@ -4,7 +4,7 @@
   "subtitle": "On parents, funerals and getting up.",
   "date": "2026-11-14",
   "mood": "cloud",
-  "draft": false,
+  "draft": true,
   "tags": [],
 }
 ---
