@@ -195,7 +195,8 @@ func TestVersionedAssetsAndFavicons(t *testing.T) {
 	}{
 		{"app.css", 0},
 		{"image/matt.png", 1254},
-		{"image/pocket-oranges.jpg", 0},
+		{"image/paint/desk.webp", 0},
+		{"image/paint/orange.webp", 0},
 		{"favicon.ico", 0},
 		{"favicon-16x16.png", 16},
 		{"favicon-32x32.png", 32},
