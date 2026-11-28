@@ -506,7 +506,7 @@ func topbar(home bool) templ.Component {
 	})
 }
 
-// The Carbon Software "C", matching carbonsoft.sh. Follows the text colour.
+// The Carbon Software fold: a strip folded into a C, its folded-under arm a shade lighter. Follows the text colour.
 func carbonMark() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -528,7 +528,7 @@ func carbonMark() templ.Component {
 			templ_7745c5c3_Var29 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<svg class=\"carbon-mark\" viewBox=\"274 256 741 741\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M615 256H868Q893 256 905 277L1005 454H652C581 454 523 512 523 580V675L320 546V505C320 385 475 256 615 256Z\"></path><path d=\"M284 566L497 700C512 752 560 787 610 787H966L835 973Q822 996 798 996H585C435 996 284 858 284 712Z\"></path></svg>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<svg class=\"carbon-mark\" viewBox=\"17 16 68 68\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M84 16H40C27.8 16 18 25.8 18 38V84L37 65V41C37 37.7 39.7 35 43 35H84Z\"></path><path d=\"M37 65H84V84H18Z\" fill-opacity=\".42\"></path></svg>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
