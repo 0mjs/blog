@@ -16,9 +16,9 @@ This one's about messing with Xbox 360 saves. I'd have been 11 or 12. Looking ba
 
 I loved that console. By the end of that generation my Microsoft account reckoned I'd owned six of them, which sounds mad until you remember the Red Ring of Death was a thing. Me and my dad did the towel trick more than once. If you've never heard of it, you wrapped a dead Xbox in a towel, let it basically cook itself, and hoped whatever had come loose inside would stick back down long enough to get a few more days out of it. Stupid idea. Worked sometimes, though.
 
-<figure class="fig" data-reveal>
-<div class="art"><svg class="rrod" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="A console power ring with the top-right quadrant dark and the other three lit red, around a green power button"><defs><clipPath id="rrod-tl"><rect x="0" y="0" width="94" height="94"/></clipPath><clipPath id="rrod-tr"><rect x="106" y="0" width="94" height="94"/></clipPath><clipPath id="rrod-bl"><rect x="0" y="106" width="94" height="94"/></clipPath><clipPath id="rrod-br"><rect x="106" y="106" width="94" height="94"/></clipPath></defs><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".08" stroke-width="2"/><circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="11" clip-path="url(#rrod-tr)"/><g class="red" style="filter: drop-shadow(0 0 5px #ff3b30)"><circle cx="100" cy="100" r="70" fill="none" stroke="#ff3b30" stroke-width="11" clip-path="url(#rrod-tl)"/><circle cx="100" cy="100" r="70" fill="none" stroke="#ff3b30" stroke-width="11" clip-path="url(#rrod-bl)"/><circle cx="100" cy="100" r="70" fill="none" stroke="#ff3b30" stroke-width="11" clip-path="url(#rrod-br)"/></g><circle cx="100" cy="100" r="44" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-opacity=".14"/><path d="M 100 80 V 100 M 88 86 A 18 18 0 1 0 112 86" fill="none" stroke="#3ddc68" stroke-width="5" stroke-linecap="round" style="filter: drop-shadow(0 0 4px #3ddc68)"/></svg></div>
-<figcaption>Three red quadrants and one dark, around a perfectly happy green button. Every 360 owner knew exactly what that meant.</figcaption>
+<figure class="fig painted" data-reveal>
+<img src="/assets/image/paint/fig/red-ring.webp" alt="A white Xbox 360 standing upright, its power ring lit in three quarters with one quarter dark" width="649" height="763" loading="lazy">
+<figcaption>Three quarters lit, one dark. Every 360 owner knew exactly what that meant.</figcaption>
 </figure>
 
 <aside class="lesson">The Red Ring was widely put down to heat. The console warmed up and cooled down every time you played, and over time the joints under its chips cracked. The towel trick cooked it hot enough to soften those joints back into place for a while, by doing more of the exact thing that broke it. <strong>That's a hotfix that treats the symptom and feeds the root cause.</strong> I've seen plenty of those since, in code. It's always the towel trick.</aside>
@@ -35,9 +35,9 @@ At school a few of us used to compare how far we'd got in the campaign. Then one
 
 Nobody believed him. Turns out he was telling the truth.
 
-<figure class="fig" data-reveal>
-<div class="art"><svg class="tally" viewBox="0 0 220 150" width="220" height="150" role="img" aria-label="Five red chalk tally marks: four upright and one struck across them"><g fill="none" stroke="#c62828" stroke-width="9" stroke-linecap="round" opacity=".9"><path pathLength="1" style="--n:0" d="M 52 28 Q 49 75 54 122"/><path pathLength="1" style="--n:1" d="M 86 24 Q 90 74 85 124"/><path pathLength="1" style="--n:2" d="M 120 27 Q 116 76 121 121"/><path pathLength="1" style="--n:3" d="M 154 25 Q 157 72 152 123"/><path pathLength="1" style="--n:4" d="M 30 104 Q 110 70 190 42"/></g></svg></div>
-<figcaption>Red chalk tallies, round by round. By the time they turned into numbers, things were getting serious.</figcaption>
+<figure class="fig painted" data-reveal>
+<img src="/assets/image/paint/fig/tallies.webp" alt="Five chalk tally marks: four upright and one struck across them" width="678" height="540" loading="lazy">
+<figcaption>Chalk tallies, round by round. By the time they turned into numbers, things were getting serious.</figcaption>
 </figure>
 
 Zombies felt like something you weren't supposed to find. It was dark, properly difficult and nothing like the rest of the game, and before long it was all anybody talked about. We played it most nights until somebody's parents pulled the plug and sent them to bed. Fair enough, there was school in the morning.
