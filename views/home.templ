@@ -7,126 +7,115 @@ import (
 
 templ Home(posts []*model.Post, projects []model.Project) {
 	@Layout(SEO{Path: "/"}) {
-		<main id="content">
-			<section class="hero" aria-label="About" data-lean>
-				<div class="hero-words">
-					<div class="hero-sky" aria-hidden="true" style={ skyStyle() }></div>
-					<div class="hero-copy">
-						<img class="hero-portrait reveal" src={ avatarURL } alt="Matt Stevenson, painted in loose watercolour" width="88" height="88" decoding="async"/>
-						<h1 class="hero-name reveal" style="--d: 120ms">{ siteName }</h1>
-						<p class="hero-tagline reveal" style="--d: 260ms">{ siteTagline }</p>
-						<p class="hero-intro reveal" style="--d: 380ms">
-							I run <a href="https://carbonsoft.sh" target="_blank" rel="noopener">Carbon Software</a>, and write here about building things.
-						</p>
-						<div class="reveal" style="--d: 480ms">
+		<main class="frame" id="content">
+			<section class="block home-hero" aria-label="About">
+				<div class="grid-bg" aria-hidden="true"></div>
+				<div class="profile">
+					<span class="avatar reveal" data-file="matt.png · 256 bytes">
+						<img class="profile-avatar" src={ avatarURL } alt={ siteName } width="104" height="104" fetchpriority="high" decoding="async"/>
+					</span>
+					<div>
+						<p class="eyebrow reveal" style="--d: 80ms">hello, world</p>
+						<h1 class="headline reveal" style="--d: 140ms"><span class="headline-fade">{ siteName }</span></h1>
+						<p class="tagline reveal" style="--d: 220ms">{ siteTagline }<span class="cursor" aria-hidden="true"></span></p>
+						<div class="reveal" style="--d: 300ms">
 							@socialLinks()
 						</div>
-						<a class="playlist reveal" style="--d: 560ms" href="https://open.spotify.com/playlist/1r1aJIB5WP5dUk2jogtpf3" target="_blank" rel="noopener">
-							Listening to pocket oranges.
-							@arrow(true)
-						</a>
 					</div>
 				</div>
-				<figure class="sheet hero-art" style="--depth: 1; --arrive: 200ms">
-					<img src={ deskURL } alt="A watercolour of a desk by a window: code on the laptop, a white keyboard, steaming coffee and a black cat on the sill, brick terraces and hills outside" fetchpriority="high" decoding="async"/>
-				</figure>
+				<div class="playlist-slot reveal" style="--d: 380ms">
+					<a class="playlist" href="https://open.spotify.com/playlist/1r1aJIB5WP5dUk2jogtpf3" target="_blank" rel="noopener" title="Open on Spotify">
+						<img src={ playlistCoverURL } alt="" width="72" height="72" decoding="async"/>
+						<span class="playlist-copy">
+							<span class="playlist-label">playlist</span>
+							<span class="playlist-title">
+								pocket oranges.
+								@arrow(true)
+							</span>
+						</span>
+					</a>
+				</div>
+			</section>
+			<section class="block" id="projects" aria-labelledby="projects-title" data-reveal>
+				<div class="section-head"><h2 class="eyebrow" id="projects-title">projects</h2></div>
+				for _, group := range projectGroups(projects) {
+					<h3 class="group-label">{ group.Label }</h3>
+					<ul class="rows project-rows">
+						for i, project := range group.Projects {
+							<li style={ rowIndex(i) }>
+								<a class="row" href={ templ.SafeURL(project.URL) } target="_blank" rel="noopener">
+									<span class="row-offset" aria-hidden="true">{ hexOffset(i) }</span>
+									<span class="row-copy">
+										<span class="row-title">
+											{ project.Name }
+											if project.State != "" {
+												<span class="status" data-state={ project.State }>{ project.State }<span class="status-stage">{ project.Stage }</span></span>
+											}
+										</span>
+										<span class="row-description">{ project.Description }</span>
+									</span>
+									@arrow(true)
+								</a>
+							</li>
+						}
+					</ul>
+				}
 			</section>
 			if len(posts) > 0 {
-				<section class="section" aria-labelledby="writing-title" data-reveal>
+				<section class="block" aria-labelledby="writing-title" data-reveal>
 					<div class="section-head">
-						<h2 id="writing-title">Writing</h2>
+						<h2 class="eyebrow" id="writing-title">writing</h2>
 						<a href="/blog">
 							All writing
 							@arrow(false)
 						</a>
 					</div>
-					@postCards(posts)
+					<ul class="rows writing-rows">
+						for i, post := range posts {
+							<li style={ rowIndex(i) }>
+								<a class="row" href={ templ.SafeURL("/blog/" + post.Slug) }>
+									<span class="row-offset" aria-hidden="true">{ hexOffset(i) }</span>
+									<span class="row-copy"><span class="row-title" style={ postTransition(post.Slug) }>{ post.Title }</span></span>
+									@mood(post.Mood)
+<time class="row-date" datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("Jan 2006") }</time>
+									@arrow(false)
+								</a>
+							</li>
+						}
+					</ul>
 				</section>
 			}
-			<section class="section" id="projects" aria-labelledby="projects-title" data-reveal>
-				<div class="section-head">
-					<h2 id="projects-title">Projects</h2>
-				</div>
-				<ul class="projects">
-					for i, project := range projects {
-						<li style={ rowIndex(i) }>
-							<a class="project" href={ templ.SafeURL(project.URL) } target="_blank" rel="noopener">
-								<img class="project-art" src={ projectArt(project.Name) } alt="" loading="lazy"/>
-								<span class="project-copy">
-									<span class="project-name">
-										{ projectTitle(project.Name) }
-										if project.State != "" {
-											<span class="status" data-state={ project.State }>{ project.Stage }</span>
-										}
-									</span>
-									<span class="project-description">{ project.Description }</span>
-									<span class="project-kind">{ projectKind(project.Kind) }</span>
-								</span>
-								@arrow(true)
-							</a>
-						</li>
-					}
-				</ul>
-			</section>
 		</main>
+		<script src={ avatarScriptURL } defer></script>
+		<script src={ bytesScriptURL } defer></script>
 	}
 }
 
-// The cards that list posts, each under the painting made for it
-templ postCards(posts []*model.Post) {
-	<ul class="cards">
-		for i, post := range posts {
-			<li style={ rowIndex(i) }>
-				<a class="card" href={ templ.SafeURL("/blog/" + post.Slug) }>
-					<span class="card-art">
-						if art := postArt(post.Slug); art != "" {
-							<img src={ art } alt="" loading="lazy" decoding="async"/>
-						}
-					</span>
-					<span class="card-copy">
-						<span class="card-meta">
-							<time datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("January 2006") }</time>
-							<span aria-hidden="true">·</span>
-							{ formatReadTime(post.ReadTime) }
-						</span>
-						<span class="card-title" style={ postTransition(post.Slug) }>{ post.Title }</span>
-						<span class="card-subtitle">{ post.Subtitle }</span>
-					</span>
-				</a>
-			</li>
-		}
-	</ul>
+type projectGroup struct {
+	Label    string
+	Projects []model.Project
 }
 
-// rowIndex staggers list items as their section scrolls into view.
+// projectGroups splits the projects into SaaS and open source, keeping their order and skipping empty groups.
+func projectGroups(projects []model.Project) []projectGroup {
+	groups := []projectGroup{{Label: "saas"}, {Label: "open source"}}
+	for _, p := range projects {
+		i := 1
+		if p.Kind == "saas" {
+			i = 0
+		}
+		groups[i].Projects = append(groups[i].Projects, p)
+	}
+	out := groups[:0]
+	for _, g := range groups {
+		if len(g.Projects) > 0 {
+			out = append(out, g)
+		}
+	}
+	return out
+}
+
+// rowIndex staggers list rows as their section scrolls into view.
 func rowIndex(i int) templ.SafeCSS {
 	return templ.SafeCSS(fmt.Sprintf("--i: %d", i))
-}
-
-func skyStyle() templ.SafeCSS {
-	return templ.SafeCSS("background-image: url(" + skyURL + ")")
-}
-
-func projectArt(name string) string {
-	if name == "cutwise" {
-		return cutwiseIconURL
-	}
-	return zincURL
-}
-
-func projectTitle(name string) string {
-	switch name {
-	case "cutwise":
-		return "CutWise"
-	case "zinc":
-		return "Zinc"
-	}
-	return name
-}
-
-func projectKind(kind string) string {
-	if kind == "saas" {
-		return "App"
-	}
-	return "Open source"
 }
