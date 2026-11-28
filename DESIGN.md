@@ -16,7 +16,7 @@ made for the site with fal.ai, in the same loose watercolour style as carbonsoft
   after another and lean with the pointer, and each post's painting bleeds in like wet paint. Only transform, opacity and filter animate, and
   `prefers-reduced-motion` turns all of it off.
 - Same-origin navigations morph the portrait and post titles between pages (cross-document view transitions).
-- Code blocks stay dark in both themes so Chroma's palette reads the same everywhere.
+- Code blocks sit on the paper, with syntax colours taken from the paintings: indigo keywords, ochre strings, slate types.
 - Unknown pages get a real 404 (Zinc's `NotFound` and error handler locally, `dist/404.html` on Cloudflare).
 
 ## Run
