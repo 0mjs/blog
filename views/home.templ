@@ -12,7 +12,7 @@ templ Home(posts []*model.Post, projects []model.Project) {
 				<div class="hero-words">
 					<div class="hero-sky" aria-hidden="true" style={ skyStyle() }></div>
 					<div class="hero-copy">
-						<img class="hero-portrait reveal" src={ avatarURL } alt="Matt Stevenson, painted in watercolour" width="88" height="88" decoding="async"/>
+						<img class="hero-portrait reveal" src={ avatarURL } alt="Matt Stevenson, painted in loose watercolour" width="88" height="88" decoding="async"/>
 						<h1 class="hero-name reveal" style="--d: 120ms">{ siteName }</h1>
 						<p class="hero-tagline reveal" style="--d: 260ms">{ siteTagline }</p>
 						<p class="hero-intro reveal" style="--d: 380ms">
@@ -28,7 +28,7 @@ templ Home(posts []*model.Post, projects []model.Project) {
 					</div>
 				</div>
 				<figure class="sheet hero-art" style="--depth: 1; --arrive: 200ms">
-					<img src={ deskURL } alt="A watercolour of a desk by a window at dusk, Belfast's cranes outside" fetchpriority="high" decoding="async"/>
+					<img src={ deskURL } alt="A watercolour of a desk by a window: code on the laptop, a white keyboard, steaming coffee and a black cat on the sill, brick terraces and hills outside" fetchpriority="high" decoding="async"/>
 				</figure>
 			</section>
 			if len(posts) > 0 {

@@ -72,7 +72,7 @@ func Home(posts []*model.Post, projects []model.Project) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" alt=\"Matt Stevenson, painted in watercolour\" width=\"88\" height=\"88\" decoding=\"async\"><h1 class=\"hero-name reveal\" style=\"--d: 120ms\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" alt=\"Matt Stevenson, painted in loose watercolour\" width=\"88\" height=\"88\" decoding=\"async\"><h1 class=\"hero-name reveal\" style=\"--d: 120ms\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -127,7 +127,7 @@ func Home(posts []*model.Post, projects []model.Project) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" alt=\"A watercolour of a desk by a window at dusk, Belfast's cranes outside\" fetchpriority=\"high\" decoding=\"async\"></figure></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" alt=\"A watercolour of a desk by a window: code on the laptop, a white keyboard, steaming coffee and a black cat on the sill, brick terraces and hills outside\" fetchpriority=\"high\" decoding=\"async\"></figure></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
