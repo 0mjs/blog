@@ -98,7 +98,7 @@ func Home(posts []*model.Post, projects []model.Project) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</p><p class=\"hero-intro reveal\" style=\"--d: 380ms\">Software engineer in Northern Ireland. I run <a href=\"https://carbonsoft.sh\" target=\"_blank\" rel=\"noopener\">Carbon Software</a>, and write here about building things.</p><div class=\"reveal\" style=\"--d: 480ms\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</p><p class=\"hero-intro reveal\" style=\"--d: 380ms\">I run <a href=\"https://carbonsoft.sh\" target=\"_blank\" rel=\"noopener\">Carbon Software</a>, and write here about building things.</p><div class=\"reveal\" style=\"--d: 480ms\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
