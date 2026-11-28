@@ -12,6 +12,7 @@ templ Home(posts []*model.Post, projects []model.Project) {
 				<div class="hero-words">
 					<div class="hero-sky" aria-hidden="true" style={ skyStyle() }></div>
 					<div class="hero-copy">
+						<img class="hero-portrait reveal" src={ avatarURL } alt="Matt Stevenson, painted in watercolour" width="88" height="88" decoding="async"/>
 						<h1 class="hero-name reveal" style="--d: 120ms">{ siteName }</h1>
 						<p class="hero-tagline reveal" style="--d: 260ms">{ siteTagline }</p>
 						<p class="hero-intro reveal" style="--d: 380ms">
@@ -20,25 +21,15 @@ templ Home(posts []*model.Post, projects []model.Project) {
 						<div class="reveal" style="--d: 480ms">
 							@socialLinks()
 						</div>
-					</div>
-				</div>
-				<div class="hero-collage">
-					<figure class="sheet sheet-main" style="--depth: 1; --arrive: 200ms">
-						<img src={ deskURL } alt="A watercolour of a desk by a window at dusk, Belfast's cranes outside" fetchpriority="high" decoding="async"/>
-					</figure>
-					<div class="hero-strip">
-						<figure class="sheet sheet-portrait" style="--depth: 1.8; --arrive: 460ms">
-							<img src={ avatarURL } alt="Matt Stevenson, painted in watercolour" style="view-transition-name: avatar" decoding="async"/>
-						</figure>
-						<a class="sheet sheet-orange" href="https://open.spotify.com/playlist/1r1aJIB5WP5dUk2jogtpf3" target="_blank" rel="noopener" style="--depth: 2.4; --arrive: 700ms" aria-label="pocket oranges, a playlist on Spotify">
-							<img src={ orangeURL } alt="" decoding="async"/>
-							<span class="sheet-caption">
-								pocket oranges.
-								@arrow(true)
-							</span>
+						<a class="playlist reveal" style="--d: 560ms" href="https://open.spotify.com/playlist/1r1aJIB5WP5dUk2jogtpf3" target="_blank" rel="noopener">
+							Listening to pocket oranges.
+							@arrow(true)
 						</a>
 					</div>
 				</div>
+				<figure class="sheet hero-art" style="--depth: 1; --arrive: 200ms">
+					<img src={ deskURL } alt="A watercolour of a desk by a window at dusk, Belfast's cranes outside" fetchpriority="high" decoding="async"/>
+				</figure>
 			</section>
 			if len(posts) > 0 {
 				<section class="section" aria-labelledby="writing-title" data-reveal>

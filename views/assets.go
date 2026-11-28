@@ -15,7 +15,6 @@ var (
 	carbonMarkURL     = assetURL("image/carbon-mark.webp")
 	cutwiseIconURL    = assetURL("image/cutwise.webp")
 	deskURL           = assetURL("image/paint/desk.webp")
-	orangeURL         = assetURL("image/paint/orange.webp")
 	zincURL           = assetURL("image/paint/zinc.webp")
 	skyURL            = assetURL("image/paint/sky.webp")
 	faviconURL        = assetURL("favicon.ico")

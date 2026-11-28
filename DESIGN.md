@@ -4,7 +4,7 @@ mattjs.me shares its design with [carbonsoft.sh](https://carbonsoft.sh): Geist o
 paintings laid beside the words like cut sheets on a desk, buttons lifted gently off the page, and slow, soft motion.
 Coral (`#e2533f`) stays as the personal accent, used sparingly: link and arrow hovers, and the figures inside posts.
 
-The paintings live in `public/image/paint/`: the homepage's desk and orange, a banner for each post named after its
+The paintings live in `public/image/paint/`: the homepage's desk, a banner for each post named after its
 slug (a post without one simply has no banner), and the Zinc bar. The portrait is `public/image/matt.png`. They were
 made for the site with fal.ai, in the same loose watercolour style as carbonsoft.sh; there is no text in any of them.
 
