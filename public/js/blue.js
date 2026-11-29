@@ -53,45 +53,6 @@ if (mixes.length && matchMedia("(hover: hover)").matches && !matchMedia("(prefer
   addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(draw); }, { passive: true });
 }
 
-// Slogans: every few seconds the next one flows up into place; hovering holds it; the marks below jump to one.
-const slogans = [...document.querySelectorAll(".slogan")];
-const marks = [...document.querySelectorAll(".slogan-marks button")];
-if (slogans.length > 1) {
-  const HOLD = 4200;
-  let at = 0, timer = 0, paused = false;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const show = (next) => {
-    if (next === at) return;
-    slogans.forEach((s, i) => s.dataset.state = i === next ? "in" : i === at ? "out" : "idle");
-    marks.forEach((m, i) => m.setAttribute("aria-current", i === next ? "true" : "false"));
-    slogans[0].parentElement.setAttribute("aria-label", slogans[next].textContent.replace(/\s+/g, " ").trim());
-    at = next;
-    // Restart the fill on the current mark
-    const fill = marks[at]?.firstElementChild;
-    if (fill) { fill.style.animation = "none"; void fill.offsetWidth; fill.style.animation = ""; }
-    schedule();
-  };
-  const schedule = () => {
-    clearTimeout(timer);
-    if (still) return;
-    // A little longer for longer lines, so each can be read
-    const words = slogans[at].querySelectorAll(".word").length;
-    const hold = HOLD + words * 120;
-    marks[at]?.style.setProperty("--hold", `${hold}ms`);
-    timer = setTimeout(() => {
-      if (paused || document.visibilityState !== "visible") return schedule();
-      show((at + 1) % slogans.length);
-    }, hold);
-  };
-  marks.forEach((m, i) => m.addEventListener("click", () => show(i)));
-  const h1 = slogans[0].parentElement;
-  for (const el of [h1, marks[0]?.parentElement]) {
-    el?.addEventListener("pointerenter", () => (paused = true));
-    el?.addEventListener("pointerleave", () => (paused = false));
-  }
-  schedule();
-}
-
 // Bands: whichever one a line across the middle of the screen crosses is lit
 const bands = document.querySelectorAll(".band");
 if (bands.length && "IntersectionObserver" in window) {

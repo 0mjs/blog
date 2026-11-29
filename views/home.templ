@@ -11,18 +11,9 @@ templ Home(posts []*model.Post, projects []model.Project) {
 		<main id="content">
 			<section id="top" class="hero" data-pictures={ heroPictures }>
 				<div class="hero-words">
-					<h1 class="statement slogans" aria-label={ slogans[0] }>
-						for i, line := range slogans {
-							<span class="slogan" data-state={ sloganState(i) } aria-hidden="true">
-								@words(line, 0)
-							</span>
-						}
+					<h1 class="statement" aria-label="Software, mostly on purpose.">
+						@words("Software, mostly on purpose.", 0)
 					</h1>
-					<div class="slogan-marks" role="group" aria-label="Slogans">
-						for i, line := range slogans {
-							<button type="button" aria-label={ line } aria-current={ sloganCurrent(i) }><span></span></button>
-						}
-					</div>
 					<p class="by">
 						<span class="coin coin-hero" style="view-transition-name: avatar">@mixAvatar("")</span>
 						<span class="who">{ siteName }</span>
@@ -179,30 +170,3 @@ const zincSnippet = `<span class="k">app</span> := zinc.<span class="f">New</spa
 
 log.<span class="f">Fatal</span>(app.<span class="f">Listen</span>(<span class="s">":8080"</span>))`
 
-// slogans are the hero's lines, shown one after another, each word flowing up into place (public/js/blue.js).
-var slogans = []string{
-	"Software, mostly on purpose.",
-	"Breaking things carefully.",
-	"Still poking at save files.",
-	"Small tools, done properly.",
-	"It works on my machine.",
-	"Shipping since the towel trick.",
-	"Reading the bytes for you.",
-	"Mostly Go. Always coffee.",
-	"I make computers behave.",
-	"I build things. Some of them work.",
-}
-
-func sloganState(i int) string {
-	if i == 0 {
-		return "in"
-	}
-	return "idle"
-}
-
-func sloganCurrent(i int) string {
-	if i == 0 {
-		return "true"
-	}
-	return "false"
-}
