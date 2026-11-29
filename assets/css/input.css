@@ -228,9 +228,9 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .chroma .hl { display: block; background: var(--line); }
 
 /* ---------- Article figures: diagrams written as HTML inside posts (see content/blog/hex-editing.md) ---------- */
-.prose .fig { margin: 2.25em 0; padding: 1.5rem; border: 1px solid var(--line); border-radius: .875rem; background: var(--subtle); position: relative; overflow: hidden; }
-.prose .fig figcaption { margin-top: 1.1rem; font: .75rem/1.6 var(--mono); color: var(--faint); }
-.prose .fig figcaption::before { content: "fig. " counter(fig) " · "; color: var(--muted); }
+.prose .fig { margin: 2.25em 0; padding: 1.5rem; border: 0; box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--card); position: relative; overflow: hidden; }
+.prose .fig figcaption { margin-top: 1.1rem; font-size: .8125rem; line-height: 1.5; color: var(--muted); }
+.prose .fig figcaption::before { content: "Fig. " counter(fig) "  "; font-weight: 600; color: var(--ink); }
 .prose { counter-reset: fig; }
 .prose .fig { counter-increment: fig; }
 .prose .fig .art { display: flex; justify-content: center; }
@@ -244,7 +244,7 @@ svg { width: 1rem; height: 1rem; flex: none; }
 
 /* Byte strip: hex over text, one byte per cell */
 .prose .bytes { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; font-family: var(--mono); }
-.prose .byte { display: flex; flex-direction: column; align-items: center; min-width: 2.1rem; padding: .35rem .2rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--card); line-height: 1.3; }
+.prose .byte { display: flex; flex-direction: column; align-items: center; min-width: 2.1rem; padding: .35rem .2rem; border: 1px solid var(--line); border-radius: 0; background: var(--card); line-height: 1.3; }
 .prose .byte b { font-weight: 500; font-size: .8125rem; color: var(--foreground); }
 .prose .byte i { font-style: normal; font-size: .75rem; color: var(--faint); min-height: 1lh; }
 .prose .byte.hot { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 18%, transparent); }
@@ -257,7 +257,7 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .prose .hunt-row { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; gap: .75rem; }
 .prose .hunt-row > span:first-child { color: var(--muted); font-size: .75rem; }
 .prose .hunt-row .cells { display: flex; flex-wrap: wrap; gap: .3rem; }
-.prose .hunt-row .cells b { display: grid; place-items: center; width: 2.1rem; height: 2rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--card); font-weight: 500; color: var(--faint); }
+.prose .hunt-row .cells b { display: grid; place-items: center; width: 2.1rem; height: 2rem; border: 1px solid var(--line); border-radius: 0; background: var(--card); font-weight: 500; color: var(--faint); }
 .prose .hunt-row .cells b.match { color: var(--foreground); border-color: var(--line-strong); }
 .prose .hunt-row .cells b.it { color: var(--brand); border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 18%, transparent); }
 .prose .hunt-row .cells em { align-self: center; margin-left: .4rem; font-style: normal; color: var(--foreground); }
@@ -271,7 +271,7 @@ svg { width: 1rem; height: 1rem; flex: none; }
    On narrow screens a long chain turns into a vertical list rather than wrapping. */
 .prose .fig { container-type: inline-size; }
 .prose .chain { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: .35em; font-family: var(--mono); font-size: clamp(.625rem, 2.05cqi, .75rem); }
-.prose .chain > span { padding: .4em .75em; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); white-space: nowrap; }
+.prose .chain > span { padding: .4em .75em; border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--muted); white-space: nowrap; }
 .prose .chain > span.key { border-color: var(--line-strong); color: var(--foreground); }
 .prose .chain > span.out { border-color: var(--brand); color: var(--brand); }
 .prose .chain > i { font-style: normal; color: var(--faint); }
@@ -287,12 +287,12 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .prose [data-reveal].pending.is-shown .chain > * { opacity: 1; }
 .prose .chain-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; margin-top: 1.1rem; font-size: .8125rem; line-height: 1.55; color: var(--muted); }
 .prose .chain-notes.pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.prose .chain-notes p { margin: 0; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); }
+.prose .chain-notes p { margin: 0; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 0; background: var(--card); }
 .prose .chain-notes b { display: block; margin-bottom: .2rem; font: 500 .75rem var(--mono); color: var(--foreground); }
 
 /* Two boxes and what passes between them */
 .prose .split { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem; }
-.prose .split .box { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--card); font: .75rem/1.7 var(--mono); color: var(--muted); }
+.prose .split .box { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 0; background: var(--card); font: .75rem/1.7 var(--mono); color: var(--muted); }
 .prose .split .box > span:first-child { display: block; margin-bottom: .35rem; color: var(--faint); font-size: .6875rem; }
 .prose .split .box em { font-style: normal; color: var(--brand); }
 .prose .split > i { font-style: normal; color: var(--faint); font-family: var(--mono); }
@@ -304,7 +304,7 @@ svg { width: 1rem; height: 1rem; flex: none; }
 /* The debugging loop: a dot goes round and round */
 .prose .loop-art { position: relative; width: 15rem; height: 15rem; margin: .5rem auto; }
 .prose .loop-art::before { content: ""; position: absolute; inset: 12px; border: 1px dashed var(--line-strong); border-radius: 50%; }
-.prose .loop-art > span { position: absolute; z-index: 2; padding: .3rem .65rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: .75rem var(--mono); color: var(--muted); white-space: nowrap; translate: -50% -50%; animation: loop-node 6s var(--ease-out) infinite; animation-play-state: paused; }
+.prose .loop-art > span { position: absolute; z-index: 2; padding: .3rem .65rem; border: 1px solid var(--line); border-radius: 0; background: var(--card); font: .75rem var(--mono); color: var(--muted); white-space: nowrap; translate: -50% -50%; animation: loop-node 6s var(--ease-out) infinite; animation-play-state: paused; }
 .prose .is-shown .loop-art > span, .prose .is-shown .loop-art .loop-dot { animation-play-state: running; }
 .prose .loop-art .loop-dot { position: absolute; z-index: 1; top: 0; left: 0; width: .55rem; height: .55rem; border-radius: 50%; background: var(--brand); box-shadow: 0 0 10px var(--brand); offset-path: path("M 120 12 A 108 108 0 1 1 119.99 12"); offset-rotate: 0deg; animation: loop-orbit 6s linear infinite; animation-play-state: paused; }
 @keyframes loop-orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
@@ -317,7 +317,7 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .prose .stacks { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
 .prose .stack { display: flex; flex-direction: column; align-items: center; gap: .3rem; font: .75rem var(--mono); }
 .prose .stack > b { margin-bottom: .4rem; font-weight: 500; color: var(--faint); font-size: .6875rem; }
-.prose .stack > span { width: 100%; max-width: 14rem; padding: .45rem .7rem; text-align: center; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: var(--muted); }
+.prose .stack > span { width: 100%; max-width: 14rem; padding: .45rem .7rem; text-align: center; border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--muted); }
 .prose .stack > span.end { border-color: var(--brand); color: var(--brand); }
 .prose .stack > i { font-style: normal; color: var(--faint); line-height: 1; }
 .prose [data-reveal].pending .stack > * { opacity: 0; transform: translateY(-4px); transition: opacity .45s var(--ease-out), transform .45s var(--ease-out); transition-delay: calc(var(--n, 0) * 80ms + 150ms); }
@@ -326,9 +326,9 @@ svg { width: 1rem; height: 1rem; flex: none; }
 /* Goroutines feeding a channel: values travel down the pipe to whoever's receiving */
 .prose .chan { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; font: .75rem var(--mono); }
 .prose .chan .side { display: flex; flex-direction: column; gap: .4rem; }
-.prose .chan .side span { padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); white-space: nowrap; }
+.prose .chan .side span { padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--muted); white-space: nowrap; }
 .prose .chan .side span.recv { border-color: var(--line-strong); color: var(--foreground); }
-.prose .chan .pipe { position: relative; height: 2.25rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); overflow: hidden; }
+.prose .chan .pipe { position: relative; height: 2.25rem; border: 1px solid var(--line-strong); border-radius: 0; background: var(--card); overflow: hidden; }
 .prose .chan .pipe::after { content: "chan int"; position: absolute; left: 50%; top: calc(100% + .35rem); translate: -50% 0; font-size: .6875rem; color: var(--faint); }
 .prose .chan .pipe b { position: absolute; top: 50%; left: 0; width: 1.4rem; height: 1.4rem; margin-top: -.7rem; border-radius: 50%; display: grid; place-items: center; font-weight: 500; font-size: .625rem; color: var(--brand-ink); background: var(--brand); animation: chan-flow 3.6s linear infinite; animation-play-state: paused; opacity: 0; }
 .prose .is-shown .chan .pipe b { animation-play-state: running; }
@@ -339,16 +339,16 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .prose .errs { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; font: .75rem var(--mono); }
 .prose .errs .col > b { display: block; margin-bottom: .6rem; font-weight: 500; font-size: .6875rem; color: var(--faint); text-align: center; }
 .prose .errs .layers { position: relative; display: flex; flex-direction: column; gap: .35rem; }
-.prose .errs .layers span { position: relative; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--card); color: var(--muted); }
+.prose .errs .layers span { position: relative; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--muted); }
 .prose .errs .layers span em { position: absolute; right: .6rem; top: 50%; translate: 0 -50%; font-style: normal; font-size: .625rem; color: var(--faint); }
 .prose .errs .layers span.hot { border-color: var(--brand); color: var(--brand); }
 .prose .errs .layers span.hot em { color: var(--brand); }
-.prose .errs .throw { position: absolute; right: -.9rem; top: .9rem; bottom: .9rem; width: 2px; background: linear-gradient(to top, var(--brand), color-mix(in oklab, var(--brand) 20%, transparent)); border-radius: 2px; }
+.prose .errs .throw { position: absolute; right: -.9rem; top: .9rem; bottom: .9rem; width: 2px; background: linear-gradient(to top, var(--brand), color-mix(in oklab, var(--brand) 20%, transparent)); border-radius: 0; }
 .prose .errs .throw::before { content: ""; position: absolute; top: -8px; left: 50%; translate: -50% 0; border: 5px solid transparent; border-top: 0; border-bottom: 8px solid var(--brand); }
 
 /* A framed video, so embeds sit in the same family as the diagrams */
 .prose .fig.video { padding: .5rem; }
-.prose .fig.video iframe { border-radius: .55rem; }
+.prose .fig.video iframe { border-radius: 0; }
 .prose .fig.video figcaption { margin: .75rem .75rem .5rem; }
 
 /* Illustrations: the red ring and the round tallies */
@@ -459,3 +459,15 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .nav-avatar { display: block; width: 1.75rem; height: 1.75rem; border-radius: 50%; overflow: hidden; }
 .coin-hero { width: 3.25rem; height: 3.25rem; box-shadow: 0 0 0 2px var(--cream); }
 .by { gap: .4rem .8rem; }
+
+/* Figure highlights, printed solid: the cell that matters is filled with ink */
+.prose .byte.hot, .prose .hunt-row .cells b.it, .prose .chain > span.out, .prose .stack > span.end, .prose .errs .layers span.hot { background: var(--ink); border-color: var(--ink); color: var(--page); box-shadow: none; }
+.prose .byte.hot b, .prose .byte.hot i, .prose .errs .layers span.hot em { color: var(--page); }
+.prose .hunt-row .cells b.match { background: color-mix(in oklab, var(--ink) 12%, var(--card)); }
+.prose .hunt-key b.it { background: var(--ink); color: var(--page); padding: 0 .3em; }
+.prose .split .box em { font-style: normal; background: var(--ink); color: var(--page); padding: 0 .25em; }
+.prose .lesson { border-left: 3px solid var(--ink); background: color-mix(in oklab, var(--ink) 6%, var(--page)); padding: .9rem 1.1rem; color: var(--ink); }
+.prose .lesson::before { color: var(--ink); opacity: .6; }
+.prose .then-now { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.prose .then-now th { background: var(--ink); color: var(--page); }
+.prose .fig .art svg { color: var(--ink); }

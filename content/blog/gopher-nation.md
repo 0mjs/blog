@@ -90,7 +90,7 @@ Go isn't missing a load of features because nobody thought of them.
 
 A lot of them were left out on purpose.
 
-<aside class="lesson" data-label="// the gopher way"><strong>Less is a feature.</strong> Every feature a language adds is one more thing every reader of your code has to know. Go's bet is that a small language read by lots of people beats a big one only a few people fully understand.</aside>
+<aside class="lesson" data-label="// the gopher way"><strong>Less is a feature.</strong> Every feature a language adds is one more thing every reader of your code has to know.</aside>
 
 There's no traditional class inheritance hierarchy. Interfaces are implicit. Composition is everywhere. Generics eventually arrived, but you can write a surprising amount of useful software without touching them.
 
@@ -99,12 +99,12 @@ There's no traditional class inheritance hierarchy. Interfaces are implicit. Com
 func (Shout) <em>Write</em>(p []byte) (int, error)</div><i>↓ fits ↓</i><div class="box"><span>io.Writer</span>type Writer interface {
     <em>Write</em>(p []byte) (n int, err error)
 }</div></div>
-<figcaption>No implements keyword anywhere. If the methods match, it's an io.Writer, and anything that writes to one will happily write to it.</figcaption>
+<figcaption>No implements keyword. If the methods match, it's an io.Writer.</figcaption>
 </figure>
 
 > "Go doesn't have type hierarchy because hierarchies are brittle. Composition is more flexible." - Rob Pike (Google I/O 2012)
 
-<aside class="lesson" data-label="// the gopher way"><strong>Small interfaces, defined where they're used.</strong> Because a type never has to declare what it implements, you write the interface next to the code that needs it, and it tends to stay tiny. <code>io.Writer</code> is one method, and half the standard library speaks it.</aside>
+<aside class="lesson" data-label="// the gopher way"><strong>Small interfaces, defined where they're used.</strong> <code>io.Writer</code> is one method, and half the standard library speaks it.</aside>
 
 And the standard library is ridiculous.
 
@@ -141,10 +141,10 @@ Channels took me slightly longer to get my head around, but once they click, you
 
 <figure class="fig" data-reveal>
 <div class="chan-wrap"><div class="chan"><div class="side"><span>go worker(1)</span><span>go worker(2)</span><span>go worker(3)</span></div><div class="pipe"><b style="animation-delay: 0s">1</b><b style="animation-delay: 1.2s">2</b><b style="animation-delay: 2.4s">3</b></div><div class="side"><span class="recv">v := &lt;-ch</span></div></div></div>
-<figcaption>Three goroutines, one channel. Whoever's receiving just takes the next value off the pipe.</figcaption>
+<figcaption>Three goroutines, one channel.</figcaption>
 </figure>
 
-<aside class="lesson" data-label="// the gopher way"><strong>Share memory by communicating.</strong> One of the Go proverbs is "don't communicate by sharing memory; share memory by communicating". Instead of several threads locking the same value and fighting over it, you pass the value down a channel, and only one goroutine holds it at a time.</aside>
+<aside class="lesson" data-label="// the gopher way"><strong>Share memory by communicating.</strong> Instead of several threads fighting over the same value, you pass it down a channel, and only one goroutine holds it at a time.</aside>
 
 I also thought I'd hate the error handling.
 
@@ -166,16 +166,16 @@ There's no exception suddenly flying out of six layers of abstraction because a 
 
 <figure class="fig" data-reveal>
 <div class="errs"><div class="col"><b>an exception</b><div class="layers"><span class="hot">handler<em>catch</em></span><span>service</span><span>repository</span><span>client</span><span>library</span><span class="hot">driver<em>throw</em></span><i class="throw" aria-hidden="true"></i></div></div><div class="col"><b>a go error</b><div class="layers"><span class="hot">handler<em>handle it</em></span><span>service<em>return err</em></span><span>repository<em>return err</em></span><span>client<em>return err</em></span><span>library<em>return err</em></span><span>driver<em>return err</em></span></div></div></div>
-<figcaption>Same failure, two journeys. One skips every layer in between; the other walks past each one in plain sight.</figcaption>
+<figcaption>Same failure, two journeys.</figcaption>
 </figure>
 
-<aside class="lesson" data-label="// the gopher way"><strong>Errors are values.</strong> They're just things you return, check, wrap and pass on, like any other value. Rob Pike wrote a <a href="https://go.dev/blog/errors-are-values">whole post</a> with exactly that title, and once it sinks in, <code>if err != nil</code> stops looking like noise and starts looking like the actual control flow.</aside>
+<aside class="lesson" data-label="// the gopher way"><strong>Errors are values.</strong> Rob Pike wrote <a href="https://go.dev/blog/errors-are-values">a whole post</a> with exactly that title. Once it sinks in, <code>if err != nil</code> stops looking like noise and starts looking like the actual control flow.</aside>
 
 The tooling is another huge part of it.
 
 <figure class="fig" data-reveal>
 <div class="chain-notes pairs"><p><b>go fmt</b>One format for everyone. Nothing to configure.</p><p><b>go test</b>Tests are just functions in a <code>_test.go</code> file.</p><p><b>go build</b>A single binary for whatever OS you ask for.</p><p><b>go mod</b>Dependencies, versions and checksums, built in.</p></div>
-<figcaption>All of it ships with the language. There's nothing to choose.</figcaption>
+<figcaption>All of it ships with the language.</figcaption>
 </figure>
 
 You don't spend an afternoon deciding which formatter your team should use.
