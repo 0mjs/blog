@@ -50,7 +50,7 @@ func BlogList(posts []*model.Post) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = pageHeading("Writing", formatPostCount(len(posts))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = pageHeading("Blog", formatPostCount(len(posts))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -68,7 +68,7 @@ func BlogList(posts []*model.Post) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = Layout(SEO{Title: "All writing", Description: "Writing by " + siteName + ".", Path: "/blog"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Layout(SEO{Title: "Blog", Description: "The blog of " + siteName + ".", Path: "/blog"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -509,7 +509,7 @@ func BlogPost(post *model.Post) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</div><footer class=\"article-footer\"><a class=\"btn btn-line\" href=\"/blog\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 8H3M7 4 3 8l4 4\"></path></svg> All writing</a> <a class=\"btn btn-line\" href=\"#content\">Back to top</a></footer></article></main>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</div><footer class=\"article-footer\"><a class=\"btn btn-line\" href=\"/blog\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 8H3M7 4 3 8l4 4\"></path></svg> All posts</a> <a class=\"btn btn-line\" href=\"#content\">Back to top</a></footer></article></main>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -558,7 +558,7 @@ func NotFound() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<main id=\"content\"><section id=\"top\" class=\"hero\"><div class=\"hero-words\"><h1 class=\"statement\">Nothing here.</h1><div class=\"pitch\"><p>This page doesn’t exist, or it moved.</p><div class=\"actions\"><a class=\"btn btn-deep\" href=\"/\">Home</a> <a class=\"btn\" href=\"/blog\">All writing")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<main id=\"content\"><section id=\"top\" class=\"hero\"><div class=\"hero-words\"><h1 class=\"statement\">Nothing here.</h1><div class=\"pitch\"><p>This page doesn’t exist, or it moved.</p><div class=\"actions\"><a class=\"btn btn-deep\" href=\"/\">Home</a> <a class=\"btn\" href=\"/blog\">All posts")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -23,7 +23,7 @@ templ Home(posts []*model.Post, projects []model.Project) {
 						<p>I run <a href="https://carbonsoft.sh" target="_blank" rel="noopener">Carbon Software</a>, and write here about building things.</p>
 						<div class="actions">
 							<a class="btn btn-deep" href="#writing">
-								Writing
+								Blog
 								<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"></path></svg>
 							</a>
 							<a class="btn" href="https://open.spotify.com/playlist/1r1aJIB5WP5dUk2jogtpf3" target="_blank" rel="noopener">
@@ -51,12 +51,12 @@ templ Home(posts []*model.Post, projects []model.Project) {
 			if len(posts) > 0 {
 				<section id="writing" class="story">
 					<div class="intro">
-						<h2>Writing</h2>
+						<h2>Blog</h2>
 						<p>Notes on the things I make, the things that break, and whatever else won’t leave me alone.</p>
 					</div>
 					@postRows(posts)
 					<p class="more"><a class="btn btn-line" href="/blog">
-						All writing
+						All posts
 						@arrow(false)
 					</a></p>
 				</section>

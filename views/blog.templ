@@ -6,9 +6,9 @@ import (
 )
 
 templ BlogList(posts []*model.Post) {
-	@Layout(SEO{Title: "All writing", Description: "Writing by " + siteName + ".", Path: "/blog"}) {
+	@Layout(SEO{Title: "Blog", Description: "The blog of " + siteName + ".", Path: "/blog"}) {
 		<main id="content">
-			@pageHeading("Writing", formatPostCount(len(posts)))
+			@pageHeading("Blog", formatPostCount(len(posts)))
 			<section class="story story-tight">
 				@postRows(posts)
 			</section>
@@ -91,7 +91,7 @@ templ BlogPost(post *model.Post) {
 				<footer class="article-footer">
 					<a class="btn btn-line" href="/blog">
 						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
-						All writing
+						All posts
 					</a>
 					<a class="btn btn-line" href="#content">Back to top</a>
 				</footer>
@@ -113,7 +113,7 @@ templ NotFound() {
 						<div class="actions">
 							<a class="btn btn-deep" href="/">Home</a>
 							<a class="btn" href="/blog">
-						All writing
+						All posts
 						@arrow(false)
 					</a>
 						</div>
