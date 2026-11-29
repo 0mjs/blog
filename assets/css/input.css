@@ -3,8 +3,7 @@
    bands that turn blue as they cross the middle of the screen. Dark mode is the same print inverted, cream on night. */
 @font-face { font-family: "Geist"; src: url("/assets/fonts/Geist/Geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("/assets/fonts/Geist/GeistMono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("/assets/fonts/Plex/IBMPlexMono-300.woff2") format("woff2"); font-weight: 300; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("/assets/fonts/Plex/IBMPlexMono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/assets/fonts/Plex/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @import "tailwindcss";
 @source "../../views/**/*.templ";
 
@@ -102,8 +101,8 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .ground { position: absolute; top: calc(100% - var(--ground)); left: 50%; width: 170%; height: clamp(28rem, 72vw, 70rem); translate: -50% 0; border-radius: 50%; background: var(--page); }
 .stipple { position: absolute; bottom: 0; left: 0; z-index: 1; width: 100%; height: calc(var(--ground) + 12rem); pointer-events: none; }
 .statement { margin: 0; max-width: min(92vw, 60rem); font-size: clamp(2.6rem, 6.4vw, 6rem); font-weight: 350; line-height: 1.02; letter-spacing: -.048em; text-wrap: balance; }
-/* The homepage's headline is set in IBM Plex Mono: light, a touch smaller than the sans, and only slightly tightened */
-.hero .statement { font-family: "IBM Plex Mono", var(--mono); font-weight: 300; font-size: clamp(2.2rem, 5.4vw, 5rem); line-height: 1.08; letter-spacing: -.04em; }
+/* The homepage's headline is set in IBM Plex Mono, medium weight, a touch smaller than the sans */
+.hero .statement { font-family: "IBM Plex Mono", var(--mono); font-weight: 500; font-size: clamp(2.2rem, 5.4vw, 5rem); line-height: 1.06; letter-spacing: -.045em; }
 .statement .word { display: inline-block; animation: word-in 1.2s var(--ease-out) both; animation-delay: calc(250ms + var(--i, 0) * 60ms); }
 @keyframes word-in { from { opacity: 0; transform: translateY(.45em); } }
 
