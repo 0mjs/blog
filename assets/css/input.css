@@ -444,3 +444,18 @@ svg { width: 1rem; height: 1rem; flex: none; }
   [data-reveal].pending { opacity: 1 !important; transform: none !important; transition: none !important; }
   .btn, .btn::after, .band, .way, .plate path, .plate circle { transition: none; }
 }
+
+/* ---------- The mixed portrait: a stippled print, the photo through a lens that follows the pointer ---------- */
+@property --lens { syntax: "<length-percentage>"; inherits: true; initial-value: 0%; }
+.mix { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; background: var(--cream); isolation: isolate; }
+.mix img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mix-photo { -webkit-mask: radial-gradient(circle at var(--mx, 50%) var(--my, 42%), #000 calc(var(--lens) * .55), transparent var(--lens)); mask: radial-gradient(circle at var(--mx, 50%) var(--my, 42%), #000 calc(var(--lens) * .55), transparent var(--lens)); }
+/* No pointer: it breathes between the two, slowly */
+@media (hover: none) {
+  .mix { animation: mix-breathe 7s ease-in-out infinite; }
+  @keyframes mix-breathe { 0%, 30% { --lens: 0%; } 55%, 75% { --lens: 150%; } 100% { --lens: 0%; } }
+}
+@media (prefers-reduced-motion: reduce) { .mix { animation: none; } }
+.nav-avatar { display: block; width: 1.75rem; height: 1.75rem; border-radius: 50%; overflow: hidden; }
+.coin-hero { width: 3.25rem; height: 3.25rem; box-shadow: 0 0 0 2px var(--cream); }
+.by { gap: .4rem .8rem; }

@@ -14,6 +14,8 @@ var (
 	socialChipURL     = assetURL("image/social-chip.png")
 	playlistCoverURL  = assetURL("image/pocket-oranges.jpg")
 	portraitURL       = assetURL("image/blue/portrait.webp")
+	mixStippleURL     = assetURL("image/blue/mix-stipple.webp")
+	mixPhotoURL       = assetURL("image/blue/mix-photo.webp")
 	inkMattURL        = assetURL("image/blue/ink-matt.webp")
 	inkCutwiseURL     = assetURL("image/blue/ink-cutwise.webp")
 	inkPlateURL       = assetURL("image/blue/ink-plate.webp")

@@ -143,7 +143,7 @@ templ topbar(home bool) {
 	<header class="bar" data-sky>
 		<a class="brand" href="/" aria-label={ siteName + ", home" }>
 			if !home {
-				<img class="nav-avatar" src={ avatarURL } alt="" width="28" height="28" style="view-transition-name: avatar"/>
+				<span class="nav-avatar" style="view-transition-name: avatar">@mixAvatar("")</span>
 			}
 			<span>{ siteName }</span>
 		</a>
@@ -200,7 +200,7 @@ templ footer() {
 		<div class="foot-edge" aria-hidden="true"></div>
 		<div class="foot-in">
 			<div class="founder">
-				<span class="coin coin-large"><span class="print" style={ inkStyle(inkMattURL) } aria-hidden="true"></span></span>
+				<span class="coin coin-large">@mixAvatar("")</span>
 				<div>
 					<p>{ siteName }</p>
 					<p class="quiet">Software engineer · Founder, Carbon Software</p>
@@ -230,6 +230,16 @@ templ footer() {
 			</nav>
 		</div>
 	</footer>
+}
+
+// mixAvatar is the portrait as a stippled print, resolving into the photo the nearer the pointer gets: the photo
+// shows through a soft round lens that follows it (public/js/blue.js). Without a pointer it slowly breathes
+// between the two.
+templ mixAvatar(class string) {
+	<span class={ "mix", class } aria-hidden="true">
+		<img src={ mixStippleURL } alt="" width="384" height="384" decoding="async"/>
+		<img class="mix-photo" src={ mixPhotoURL } alt="" width="384" height="384" decoding="async"/>
+	</span>
 }
 
 // inkStyle prints an ink map in the colour of the text around it.

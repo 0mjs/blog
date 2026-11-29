@@ -20,6 +20,39 @@ if (bar) {
   addEventListener("resize", check);
 }
 
+// The mixed portraits: the nearer the pointer, the larger the lens the photo shows through. It is full size over
+// the portrait itself and closes to nothing about 14 portrait-widths away.
+const mixes = [...document.querySelectorAll(".mix")];
+if (mixes.length && matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let frame = 0, px = -1e4, py = -1e4;
+  const draw = () => {
+    frame = 0;
+    for (const el of mixes) {
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const d = Math.hypot(px - cx, py - cy) / r.width;
+      const near = Math.max(0, Math.min(1, 1 - (d - 0.5) / 14));
+      el.style.setProperty("--lens", `${(near * near * 150).toFixed(1)}%`);
+      // The lens leans towards the pointer, but never leaves the face
+      const lx = Math.max(-0.3, Math.min(0.3, (px - cx) / (r.width * 6)));
+      const ly = Math.max(-0.3, Math.min(0.3, (py - cy) / (r.height * 6)));
+      el.style.setProperty("--mx", `${(50 + lx * 100).toFixed(1)}%`);
+      el.style.setProperty("--my", `${(42 + ly * 100).toFixed(1)}%`);
+    }
+  };
+  addEventListener("pointermove", (e) => {
+    px = e.clientX;
+    py = e.clientY;
+    if (!frame) frame = requestAnimationFrame(draw);
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => {
+    px = py = -1e4;
+    if (!frame) frame = requestAnimationFrame(draw);
+  });
+  addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(draw); }, { passive: true });
+}
+
 // Bands: whichever one a line across the middle of the screen crosses is lit
 const bands = document.querySelectorAll(".band");
 if (bands.length && "IntersectionObserver" in window) {

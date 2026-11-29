@@ -17,7 +17,7 @@ templ Home(posts []*model.Post, projects []model.Project) {
 						@words("Some of them work.", 3)
 					</h1>
 					<p class="by">
-						<span class="coin"><img src={ avatarURL } alt="" width="64" height="64" fetchpriority="high" style="view-transition-name: avatar"/></span>
+						<span class="coin coin-hero" style="view-transition-name: avatar">@mixAvatar("")</span>
 						<span class="who">{ siteName }</span>
 						<span class="quiet">Software engineer, Northern Ireland</span>
 					</p>
