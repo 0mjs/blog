@@ -140,8 +140,8 @@ func TestFontsArePreloadedAndCached(t *testing.T) {
 
 	home := httptest.NewRecorder()
 	app.ServeHTTP(home, httptest.NewRequest(http.MethodGet, "/", nil))
-	for _, font := range []string{"Geist.woff2", "GeistMono.woff2"} {
-		if !strings.Contains(home.Body.String(), `rel="preload" href="/assets/fonts/Geist/`+font+`"`) {
+	for _, font := range []string{"Instrument/InstrumentSans-normal.woff2", "Instrument/InstrumentSerif-italic.woff2", "Geist/GeistMono.woff2"} {
+		if !strings.Contains(home.Body.String(), `rel="preload" href="/assets/fonts/`+font+`"`) {
 			t.Errorf("homepage does not preload %s", font)
 		}
 	}

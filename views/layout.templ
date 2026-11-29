@@ -76,15 +76,14 @@ templ Layout(seo SEO) {
 			if seo.Path == "/" {
 				<link rel="preload" href={ avatarURL } as="image" type="image/png" fetchpriority="high"/>
 			}
-			<link rel="preload" href="/assets/fonts/Geist/Geist.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+			<link rel="preload" href="/assets/fonts/Instrument/InstrumentSans-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+			<link rel="preload" href="/assets/fonts/Instrument/InstrumentSerif-italic.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
 			<link rel="preload" href="/assets/fonts/Geist/GeistMono.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
 			<link rel="stylesheet" href={ stylesheetURL }/>
 		</head>
 		<body class={ templ.KV("landing", seo.Path == "/") }>
 			<a href="#content" class="skip-link">Skip to content</a>
-			if seo.Path != "/" {
-				@topbar(false)
-			}
+			@topbar(seo.Path == "/")
 			{ children... }
 			@footer()
 			<script>
@@ -137,11 +136,11 @@ templ Layout(seo SEO) {
 	</html>
 }
 
-// The site-wide bar. On the homepage the hero carries the portrait, so the bar shows just the name
+// The site-wide bar: a floating glass pill. On the homepage the hero carries the avatar, so it shows just the name
 // (two elements can't share the avatar's view-transition name on one page).
 templ topbar(home bool) {
 	<header class="topbar">
-		<div class="frame topbar-inner">
+		<div class="topbar-pill">
 			<a class="brand" href="/" aria-label={ siteName + ", home" }>
 				if !home {
 					<img class="nav-avatar" src={ avatarURL } alt="" width="28" height="28" style="view-transition-name: avatar"/>
@@ -149,18 +148,17 @@ templ topbar(home bool) {
 				<span class="brand-name">{ siteName }</span>
 			</a>
 			<nav class="topnav" aria-label="Site">
-				<a href="/#projects">Projects</a>
 				<a href="/blog">Writing</a>
-				<a class="wide" href="https://carbonsoft.sh" target="_blank" rel="noopener">
-					@carbonMark()
-					Carbon Software
-					@arrow(true)
-				</a>
-				<button type="button" class="theme-toggle" aria-label="Toggle light and dark mode">
-					<svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" stroke-linecap="round"></path></svg>
-					<svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" stroke-linejoin="round"></path></svg>
-				</button>
+				<a href="/#projects">Projects</a>
 			</nav>
+			<button type="button" class="theme-toggle" aria-label="Toggle light and dark mode">
+				<svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" stroke-linecap="round"></path></svg>
+				<svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" stroke-linejoin="round"></path></svg>
+			</button>
+			<a class="topbar-studio" href="https://carbonsoft.sh" target="_blank" rel="noopener">
+				@carbonMark()
+				<span>Carbon Software</span>
+			</a>
 		</div>
 	</header>
 }
@@ -195,27 +193,26 @@ templ socialLinks() {
 }
 
 templ footer() {
-	<footer class="frame site-footer">
+	<footer class="site-footer">
 		<a class="studio" href="https://carbonsoft.sh" target="_blank" rel="noopener">
-			<div class="grid-bg" aria-hidden="true"></div>
-			<span class="studio-mark">
-				@carbonMark()
-			</span>
-			<span class="studio-copy">
-				<small>the company</small>
-				<strong>Carbon Software</strong>
-				<span>Product engineering. We design and build mobile apps, AI systems and web platforms.</span>
-			</span>
-			<span class="studio-go">
-				<span>carbonsoft.sh</span>
-				@arrow(true)
+			<img class="studio-art" src={ grainDuskURL } alt="" loading="lazy" decoding="async"/>
+			<span class="studio-card">
+				<span class="studio-mark">
+					@carbonMark()
+				</span>
+				<span class="studio-copy">
+					<small>the company</small>
+					<strong>Carbon Software</strong>
+					<span>Product engineering. We design and build mobile apps, AI systems and web platforms.</span>
+				</span>
+				<span class="studio-go" aria-hidden="true">
+					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"></path></svg>
+				</span>
 			</span>
 		</a>
 		<div class="footer-row">
-			<details class="colophon">
-				<summary>Built with ↓</summary>
-				<p><a href="https://github.com/0mjs/zinc" target="_blank" rel="noopener">Zinc</a>, <a href="https://github.com/a-h/templ" target="_blank" rel="noopener">templ</a>, <a href="https://github.com/templui/templui" target="_blank" rel="noopener">templui</a> &amp; <a href="https://github.com/yuin/goldmark" target="_blank" rel="noopener">Goldmark</a>.</p>
-			</details>
+			<p class="footer-name">{ siteName }<em> · I build things.</em></p>
+			@socialLinks()
 			<span class="stamp">
 				if build.Commit != "" {
 					<a href={ templ.SafeURL(build.URL) } target="_blank" rel="noopener" title="Built from this commit">{ commitLabel() }</a>
@@ -226,7 +223,6 @@ templ footer() {
 				© { time.Now().Format("2006") }
 			</span>
 		</div>
-		<p class="footer-mark" aria-hidden="true">mattjs.me</p>
 	</footer>
 }
 

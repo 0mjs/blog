@@ -7,144 +7,108 @@ import (
 
 templ Home(posts []*model.Post, projects []model.Project) {
 	@Layout(SEO{Path: "/"}) {
-		<main class="frame landing-frame" id="content">
-			<section class="landing-hero" aria-label="About">
-				<div class="landing-side">
-					<header class="landing-nav reveal">
-						<a class="landing-brand" href="/" aria-label={ siteName + ", home" }>
-							<img src={ avatarURL } alt="" width="28" height="28" fetchpriority="high" style="view-transition-name: avatar"/>
-							<span>{ siteName }</span>
+		<main id="content">
+			<section class="hero" aria-label="About">
+				<div class="hero-words">
+					<img class="hero-avatar reveal" src={ avatarURL } alt={ siteName } width="64" height="64" fetchpriority="high" decoding="async" style="view-transition-name: avatar"/>
+					<h1 class="hero-title reveal" style="--d: 80ms">I build things. <em>Some of them work.</em></h1>
+					<p class="hero-lede reveal" style="--d: 160ms">I’m { siteName }, a software engineer in Northern Ireland. I run <a href="https://carbonsoft.sh" target="_blank" rel="noopener">Carbon Software</a>, and write here about the things I make and the things that break.</p>
+					<div class="hero-actions reveal" style="--d: 240ms">
+						<a class="button button-solid" href="/blog">
+							Read the writing
+							@arrow(false)
 						</a>
-						<nav aria-label="Site">
-							<a href="#projects">Projects</a>
-							<a href="/blog">Writing</a>
-						</nav>
-						<button type="button" class="theme-toggle" aria-label="Toggle light and dark mode">
-							<svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" stroke-linecap="round"></path></svg>
-							<svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" stroke-linejoin="round"></path></svg>
-						</button>
-						<a class="landing-studio" href="https://carbonsoft.sh" target="_blank" rel="noopener">
-							@carbonMark()
-							Carbon Software
+						<a class="button" href="https://github.com/0mjs" target="_blank" rel="noopener">
+							GitHub
+							@arrow(true)
 						</a>
-					</header>
-					<div class="landing-copy">
-						<p class="landing-eyebrow reveal" style="--d: 80ms">hello, world</p>
-						<h1 class="landing-title reveal" style="--d: 140ms">I build things. Some of them work.</h1>
-						<p class="landing-lede reveal" style="--d: 220ms">I’m { siteName }. I run <a href="https://carbonsoft.sh" target="_blank" rel="noopener">Carbon Software</a>, and write here about building things.</p>
-						<div class="landing-actions reveal" style="--d: 300ms">
-							<a class="landing-cta" href="https://github.com/0mjs" target="_blank" rel="noopener">
-								<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
-								Follow on GitHub
-							</a>
-							<a class="landing-link" href="https://x.com/0mjs_" target="_blank" rel="noopener">X</a>
-							<a class="landing-link" href="/rss.xml">RSS</a>
-						</div>
 					</div>
 				</div>
-				<div class="landing-art reveal" style="--d: 120ms">
-					<img src={ grainURL } alt="" decoding="async" fetchpriority="high"/>
+				<div class="hero-art reveal" style="--d: 120ms">
+					<img class="art-day" src={ grainURL } alt="" decoding="async" fetchpriority="high"/>
+					<img class="art-night" src={ grainNightURL } alt="" decoding="async"/>
 					if len(posts) > 0 {
-						<div class="landing-glass">
-							<a class="landing-prompt" href={ templ.SafeURL("/blog/" + posts[0].Slug) }>
-								<span class="landing-prompt-label">latest writing</span>
-								<span class="landing-prompt-title">{ posts[0].Title }</span>
-								<span class="landing-prompt-sub">{ posts[0].Subtitle }</span>
-								<span class="landing-prompt-foot">
-									<span class="landing-chip-ghost">{ formatReadTime(posts[0].ReadTime) }</span>
-									<span class="landing-chip-ghost">{ posts[0].Date.Format("Jan 2006") }</span>
-									<span class="landing-go" aria-hidden="true">
+						<div class="hero-glass">
+							<a class="glass-card" href={ templ.SafeURL("/blog/" + posts[0].Slug) }>
+								<span class="glass-label">latest writing</span>
+								<span class="glass-title" style={ postTransition(posts[0].Slug) }>{ posts[0].Title }</span>
+								<span class="glass-sub">{ posts[0].Subtitle }</span>
+								<span class="glass-foot">
+									<span class="glass-chip">{ formatReadTime(posts[0].ReadTime) }</span>
+									<span class="glass-chip">{ posts[0].Date.Format("Jan 2006") }</span>
+									<span class="glass-go" aria-hidden="true">
 										<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
 									</span>
 								</span>
 							</a>
-							<div class="landing-chips">
-								for _, project := range projects {
-									<a class="landing-chip" href={ templ.SafeURL(project.URL) } target="_blank" rel="noopener">{ project.Name } · { project.Description }</a>
-								}
-								<a class="landing-chip" href="https://open.spotify.com/playlist/1r1aJIB5WP5dUk2jogtpf3" target="_blank" rel="noopener"><img src={ playlistCoverURL } alt="" width="20" height="20" decoding="async"/>listening to pocket oranges</a>
-							</div>
+							<a class="glass-chip glass-playlist" href="https://open.spotify.com/playlist/1r1aJIB5WP5dUk2jogtpf3" target="_blank" rel="noopener">
+								<img src={ playlistCoverURL } alt="" width="22" height="22" decoding="async"/>
+								<span>Listening to <em>pocket oranges</em></span>
+							</a>
 						</div>
 					}
 				</div>
 			</section>
-			<div class="landing-lists">
-			<section class="block" id="projects" aria-labelledby="projects-title" data-reveal>
-				<div class="section-head"><h2 class="eyebrow" id="projects-title">projects</h2></div>
-				for _, group := range projectGroups(projects) {
-					<h3 class="group-label">{ group.Label }</h3>
-					<ul class="rows project-rows">
-						for i, project := range group.Projects {
-							<li style={ rowIndex(i) }>
-								<a class="row" href={ templ.SafeURL(project.URL) } target="_blank" rel="noopener">
-									<span class="row-offset" aria-hidden="true">{ hexOffset(i) }</span>
-									<span class="row-copy">
-										<span class="row-title">
-											{ project.Name }
-											if project.State != "" {
-												<span class="status" data-state={ project.State }>{ project.State }<span class="status-stage">{ project.Stage }</span></span>
-											}
-										</span>
-										<span class="row-description">{ project.Description }</span>
-									</span>
-									@arrow(true)
-								</a>
-							</li>
-						}
-					</ul>
-				}
-			</section>
 			if len(posts) > 0 {
-				<section class="block" aria-labelledby="writing-title" data-reveal>
-					<div class="section-head">
-						<h2 class="eyebrow" id="writing-title">writing</h2>
-						<a href="/blog">
+				<section class="section" aria-labelledby="writing-title" data-reveal>
+					<header class="section-head">
+						<h2 id="writing-title">Writing</h2>
+						<a class="section-more" href="/blog">
 							All writing
 							@arrow(false)
 						</a>
-					</div>
-					<ul class="rows writing-rows">
-						for i, post := range posts {
-							<li style={ rowIndex(i) }>
-								<a class="row" href={ templ.SafeURL("/blog/" + post.Slug) }>
-									<span class="row-offset" aria-hidden="true">{ hexOffset(i) }</span>
-									<span class="row-copy"><span class="row-title" style={ postTransition(post.Slug) }>{ post.Title }</span></span>
-									@mood(post.Mood)
-<time class="row-date" datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("Jan 2006") }</time>
-									@arrow(false)
-								</a>
-							</li>
-						}
-					</ul>
+					</header>
+					@entries(posts)
 				</section>
 			}
-			</div>
+			<section class="section" id="projects" aria-labelledby="projects-title" data-reveal>
+				<header class="section-head">
+					<h2 id="projects-title">Projects</h2>
+				</header>
+				<ul class="projects">
+					for i, project := range projects {
+						<li style={ rowIndex(i) }>
+							<a class="project" href={ templ.SafeURL(project.URL) } target="_blank" rel="noopener">
+								<img class="project-art" src={ artFor(project.Name) } alt="" loading="lazy" decoding="async"/>
+								<span class="project-glass">
+									<span class="project-top">
+										<span class="project-kind">{ kindTitle(project.Kind) }</span>
+										if project.State != "" {
+											<span class="status" data-state={ project.State }>{ project.State } · { project.Stage }</span>
+										}
+									</span>
+									<span class="project-name">{ projectTitle(project.Name) }</span>
+									<span class="project-description">{ project.Description }</span>
+								</span>
+								<span class="project-go" aria-hidden="true">
+									<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"></path></svg>
+								</span>
+							</a>
+						</li>
+					}
+				</ul>
+			</section>
 		</main>
 	}
 }
 
-type projectGroup struct {
-	Label    string
-	Projects []model.Project
+// projectTitle is how a project's name is written.
+func projectTitle(name string) string {
+	switch name {
+	case "cutwise":
+		return "CutWise"
+	case "zinc":
+		return "Zinc"
+	}
+	return name
 }
 
-// projectGroups splits the projects into SaaS and open source, keeping their order and skipping empty groups.
-func projectGroups(projects []model.Project) []projectGroup {
-	groups := []projectGroup{{Label: "saas"}, {Label: "open source"}}
-	for _, p := range projects {
-		i := 1
-		if p.Kind == "saas" {
-			i = 0
-		}
-		groups[i].Projects = append(groups[i].Projects, p)
+// kindTitle names a project's kind for its card.
+func kindTitle(kind string) string {
+	if kind == "saas" {
+		return "App"
 	}
-	out := groups[:0]
-	for _, g := range groups {
-		if len(g.Projects) > 0 {
-			out = append(out, g)
-		}
-	}
-	return out
+	return "Open source"
 }
 
 // rowIndex staggers list rows as their section scrolls into view.

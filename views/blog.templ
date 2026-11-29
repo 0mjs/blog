@@ -1,92 +1,112 @@
 package views
 
 import (
-	"fmt"
 	"mattjs.me/internal/model"
 	"strconv"
 )
 
 templ BlogList(posts []*model.Post) {
 	@Layout(SEO{Title: "All writing", Description: "Writing by " + siteName + ".", Path: "/blog"}) {
-		<main class="frame" id="content">
-			@pageHeading("writing", "Writing", formatPostCount(len(posts)))
-			@postList(posts)
+		<main id="content">
+			@pageHeading("Writing", formatPostCount(len(posts)))
+			<section class="section section-tight">
+				@entries(posts)
+			</section>
 		</main>
 	}
 }
 
 templ BlogListByTag(posts []*model.Post, tag string) {
 	@Layout(SEO{Title: "Posts tagged: " + tag, Description: "Blog posts tagged with " + tag, Path: "/blog/tag/" + tag}) {
-		<main class="frame" id="content">
-			@pageHeading("tag", "#"+tag, formatPostCount(len(posts)))
-			@postList(posts)
+		<main id="content">
+			@pageHeading("#"+tag, formatPostCount(len(posts)))
+			<section class="section section-tight">
+				@entries(posts)
+			</section>
 		</main>
 	}
 }
 
-// The heading block shared by the archive and tag pages, with the blinking cursor after the title.
-templ pageHeading(label, title, count string) {
-	<header class="block page-heading">
-		<div class="grid-bg" aria-hidden="true"></div>
-		<p class="eyebrow reveal">{ label }</p>
-		<h1 class="reveal" style="--d: 80ms"><span class="headline-fade">{ title }</span><span class="blink" aria-hidden="true">_</span></h1>
-		<p class="count reveal" style="--d: 160ms">{ count }</p>
+// The heading shared by the archive and tag pages: a band of dusk grain with the title on it.
+templ pageHeading(title, count string) {
+	<header class="page-head">
+		<img class="page-head-art" src={ grainDuskURL } alt="" decoding="async"/>
+		<h1 class="reveal">{ title }</h1>
+		<p class="reveal" style="--d: 80ms"><em>{ count }</em></p>
 	</header>
 }
 
-templ postList(posts []*model.Post) {
-	<section class="block" data-reveal>
-		if len(posts) == 0 {
-			<p class="empty">Nothing here yet.</p>
-		} else {
-			<div class="rows">
-				for i, post := range posts {
-					<article class="archive-row" style={ rowIndex(i) }>
-						<a class="row" href={ templ.SafeURL("/blog/" + post.Slug) }>
-							<span class="row-offset" aria-hidden="true">{ hexOffset(i) }</span>
-							<div class="row-copy">
-								<h2 class="row-title" style={ postTransition(post.Slug) }>{ post.Title }</h2>
-								<p class="row-description">{ post.Subtitle }</p>
-							</div>
-							@mood(post.Mood)
-<time class="row-date" datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("Jan 2006") }</time>
-						</a>
-						<div class="tags">
-							<span>{ formatReadTime(post.ReadTime) }</span>
+// entries is the editorial list of posts: a swatch of each post's painting, then its title, line and details.
+templ entries(posts []*model.Post) {
+	if len(posts) == 0 {
+		<p class="empty">Nothing here yet.</p>
+	} else {
+		<ol class="entries">
+			for i, post := range posts {
+				<li class="entry" style={ rowIndex(i) }>
+					<a class="entry-link" href={ templ.SafeURL("/blog/" + post.Slug) }>
+						<span class="entry-swatch" aria-hidden="true"><img src={ artFor(post.Slug) } alt="" loading="lazy" decoding="async"/></span>
+						<span class="entry-copy">
+							<span class="entry-meta">
+								<time datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("Jan 2006") }</time>
+								<span aria-hidden="true">·</span>
+								{ formatReadTime(post.ReadTime) }
+								@mood(post.Mood)
+							</span>
+							<span class="entry-title" style={ postTransition(post.Slug) }>{ post.Title }</span>
+							<span class="entry-sub">{ post.Subtitle }</span>
+						</span>
+						<span class="entry-go" aria-hidden="true">
+							<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+						</span>
+					</a>
+					if len(post.Tags) > 0 {
+						<span class="entry-tags">
 							for _, tag := range post.Tags {
 								<a href={ templ.SafeURL("/blog/tag/" + tag) }>#{ tag }</a>
 							}
-						</div>
-					</article>
-				}
-			</div>
-		}
-	</section>
+						</span>
+					}
+				</li>
+			}
+		</ol>
+	}
 }
 
 templ BlogPost(post *model.Post) {
 	@Layout(SEO{Title: post.Title, Description: post.Subtitle, Path: "/blog/" + post.Slug, Article: true, Published: post.Date}) {
-		<main class="frame" id="content">
+		<main id="content">
 			<article>
-				<header class="block article-heading">
-					<div class="grid-bg" aria-hidden="true"></div>
-					<p class="eyebrow reveal">
-						<time datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("Jan 2, 2006") }</time> · { formatReadTime(post.ReadTime) }
-						@mood(post.Mood)
-					</p>
-					<h1 class="reveal" style={ titleStyle(post.Slug) }><span class="headline-fade">{ post.Title }</span></h1>
-					<p class="article-subtitle reveal" style="--d: 160ms">{ post.Subtitle }</p>
-					<div class="tags reveal" style="--d: 220ms">
-						for _, tag := range post.Tags {
-							<a href={ templ.SafeURL("/blog/tag/" + tag) }>#{ tag }</a>
-						}
+				<header class="article-head">
+					<div class="article-art reveal">
+						<img src={ artFor(post.Slug) } alt="" fetchpriority="high" decoding="async"/>
+						<div class="article-glass">
+							<p class="article-meta">
+								<time datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("2 January 2006") }</time>
+								<span aria-hidden="true">·</span>
+								{ formatReadTime(post.ReadTime) }
+								@mood(post.Mood)
+							</p>
+							<h1 style={ titleStyle(post.Slug) }>{ post.Title }</h1>
+							<p class="article-subtitle">{ post.Subtitle }</p>
+						</div>
 					</div>
+					if len(post.Tags) > 0 {
+						<div class="article-tags reveal" style="--d: 120ms">
+							for _, tag := range post.Tags {
+								<a href={ templ.SafeURL("/blog/tag/" + tag) }>#{ tag }</a>
+							}
+						</div>
+					}
 				</header>
-				<div class="block prose">@templ.Raw(post.HTML)
+				<div class="prose">@templ.Raw(post.HTML)
 </div>
-				<footer class="block article-footer">
-					<a href="/blog">← All writing</a>
-					<a href="#content">Back to top ↑</a>
+				<footer class="article-footer">
+					<a class="button" href="/blog">
+						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
+						All writing
+					</a>
+					<a class="button" href="#content">Back to top</a>
 				</footer>
 			</article>
 		</main>
@@ -96,22 +116,18 @@ templ BlogPost(post *model.Post) {
 // NotFound is served for any address that isn't a page, with a 404 status.
 templ NotFound() {
 	@Layout(SEO{Title: "Page not found", Description: "This page doesn't exist.", Path: "/404", NoIndex: true}) {
-		<main class="frame" id="content">
-			<section class="block missing">
-				<div class="grid-bg" aria-hidden="true"></div>
-				<p class="eyebrow reveal">404</p>
-				<h1 class="headline reveal" style="--d: 80ms"><span class="headline-fade">Nothing here.</span></h1>
-				<p class="reveal" style="--d: 160ms">This page doesn't exist, or it moved. Try the homepage or the writing.</p>
-				<nav class="social reveal" style="--d: 240ms" aria-label="Elsewhere">
-					<a class="pill" href="/">
-						Home
-						@arrow(false)
-					</a>
-					<a class="pill" href="/blog">
-						All writing
-						@arrow(false)
-					</a>
-				</nav>
+		<main id="content">
+			<section class="missing">
+				<img class="missing-art" src={ grainNightURL } alt="" decoding="async"/>
+				<div class="missing-glass reveal">
+					<p class="glass-label">404</p>
+					<h1>Nothing here.</h1>
+					<p>This page doesn’t exist, or it moved.</p>
+					<div class="hero-actions">
+						<a class="button button-solid" href="/">Home</a>
+						<a class="button button-glass" href="/blog">All writing</a>
+					</div>
+				</div>
 			</section>
 		</main>
 	}
@@ -127,8 +143,6 @@ templ mood(value string) {
 	}
 }
 
-// hexOffset labels list rows like lines in a hex editor: 0x00, 0x10, 0x20…
-func hexOffset(i int) string { return fmt.Sprintf("0x%02X", i*16) }
 // postTransition names a post's title so it morphs between list and article pages.
 func postTransition(slug string) templ.SafeCSS {
 	return templ.SafeCSS("view-transition-name: post-" + slug)
