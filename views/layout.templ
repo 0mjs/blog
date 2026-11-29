@@ -10,8 +10,8 @@ var (
 	siteName    = siteConfig.Name
 	siteTagline = siteConfig.Tagline
 	build       = siteinfo.CurrentBuild
-	socialImageAlt = "Matt Stevenson's black-and-white portrait on a coral paper background with cream abstract shapes."
-	socialChipAlt  = "A coral paint chip with a cream label reading mattjs.me, F04436, coral, on paper."
+	socialImageAlt = "The m mark in white on cobalt blue, beside the words Matt Stevenson: software, mostly on purpose."
+	socialChipAlt  = "The m mark in white on cobalt blue, above the address mattjs.me."
 )
 
 type SEO struct {
@@ -82,7 +82,7 @@ templ Layout(seo SEO) {
 		</head>
 		<body class={ templ.KV("landing", seo.Path == "/") }>
 			<a href="#content" class="skip-link">Skip to content</a>
-			@topbar(seo.Path == "/")
+			@topbar()
 			{ children... }
 			@footer()
 			<script type="module" src={ blueScriptURL }></script>
@@ -137,14 +137,11 @@ templ Layout(seo SEO) {
 }
 
 // The bar, as on carbonsoft.sh: blue while it sits over a sky, cream once the page has moved on (public/js/blue.js).
-// On the homepage the hero carries the portrait, so the bar shows just the name (two elements can't share the
-// avatar's view-transition name on one page).
-templ topbar(home bool) {
+// It carries the m and the name.
+templ topbar() {
 	<header class="bar" data-sky>
 		<a class="brand" href="/" aria-label={ siteName + ", home" }>
-			if !home {
-				<span class="nav-avatar" style="view-transition-name: avatar">@mixAvatar("")</span>
-			}
+			@mMark()
 			<span>{ siteName }</span>
 		</a>
 		<nav class="bar-nav" aria-label="Site">
@@ -214,6 +211,7 @@ templ footer() {
 		</div>
 		<div class="foot-end">
 			<p class="stamp">
+				@mMark()
 				© { time.Now().Format("2006") } { siteName }
 				if build.Commit != "" {
 					<span aria-hidden="true">·</span>
@@ -240,6 +238,12 @@ templ mixAvatar(class string) {
 		<img src={ mixStippleURL } alt="" width="384" height="384" decoding="async"/>
 		<img class="mix-photo" src={ mixPhotoURL } alt="" width="384" height="384" decoding="async"/>
 	</span>
+}
+
+// The m: Matt's mark, in the manner of the Carbon Software fold. A strip up the left, across the top and down the
+// middle, whose end folds down behind as the fainter right stem. Follows the text colour.
+templ mMark() {
+	<svg class="m-mark" viewBox="17 16 68 68" fill="currentColor" aria-hidden="true"><path d="M18 84V38C18 25.8 27.8 16 40 16H84L69 31H58.5V84H43.5V31H41C36.6 31 33 34.6 33 39V84Z"></path><path d="M84 16V84H69V31Z" fill-opacity=".42"></path></svg>
 }
 
 // inkStyle prints an ink map in the colour of the text around it.

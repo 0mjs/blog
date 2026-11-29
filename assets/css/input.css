@@ -82,7 +82,8 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .bar { position: sticky; top: 0; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 3.5rem; padding-inline: var(--pad); background: var(--page); color: var(--ink); box-shadow: 0 1px 0 var(--line); transition: background-color .45s ease, color .45s ease, box-shadow .45s ease; }
 .bar[data-sky] { background: var(--blue); color: var(--white); box-shadow: none; }
 .brand { display: flex; align-items: center; gap: .6rem; font-size: 15px; font-weight: 560; letter-spacing: -.02em; white-space: nowrap; }
-.nav-avatar { width: 1.6rem; height: 1.6rem; border-radius: 50%; object-fit: cover; }
+.m-mark { width: 1.35rem; height: 1.35rem; }
+.stamp .m-mark { width: .85rem; height: .85rem; align-self: center; }
 .bar-nav { display: flex; gap: .25rem; }
 .bar-nav a { padding: .4rem .75rem; font-size: 14px; opacity: .72; transition: opacity .3s ease; }
 .bar-nav a:hover { opacity: 1; }
@@ -466,7 +467,6 @@ svg { width: 1rem; height: 1rem; flex: none; }
   @keyframes mix-breathe { 0%, 30% { --lens: 0%; } 55%, 75% { --lens: 150%; } 100% { --lens: 0%; } }
 }
 @media (prefers-reduced-motion: reduce) { .mix { animation: none; } }
-.nav-avatar { display: block; width: 1.75rem; height: 1.75rem; border-radius: 50%; overflow: hidden; }
 .coin-hero { width: 3.25rem; height: 3.25rem; box-shadow: 0 0 0 2px var(--cream); }
 .by { gap: .4rem .8rem; }
 
