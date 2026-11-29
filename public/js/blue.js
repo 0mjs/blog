@@ -87,7 +87,7 @@ if (hero && canvas && ground) {
   };
   const go = (next) => {
     at = next;
-    stipple?.show(deck[at].src);
+    stipple?.show([deck[at].src]);
     // The caption changes as the new picture starts to rise
     if (caption) caption.dataset.state = "out";
     setTimeout(label, still ? 0 : 900);
@@ -97,7 +97,7 @@ if (hero && canvas && ground) {
     try {
       stipple?.destroy();
       stipple = createStipple(canvas, ground, hero, inks());
-      if (deck.length) stipple.show(deck[at].src);
+      if (deck.length) stipple.show([deck[at].src]);
     } catch (e) {
       canvas.dataset.nogl = "";
     }
