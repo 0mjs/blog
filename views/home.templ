@@ -7,35 +7,68 @@ import (
 
 templ Home(posts []*model.Post, projects []model.Project) {
 	@Layout(SEO{Path: "/"}) {
-		<main class="frame" id="content">
-			<section class="block home-hero" aria-label="About">
-				<div class="grid-bg" aria-hidden="true"></div>
-				<div class="profile">
-					<span class="avatar reveal" data-file="matt.png · 256 bytes">
-						<img class="profile-avatar" src={ avatarURL } alt={ siteName } width="104" height="104" fetchpriority="high" decoding="async"/>
-					</span>
-					<div>
-						<p class="eyebrow reveal" style="--d: 80ms">hello, world</p>
-						<h1 class="headline reveal" style="--d: 140ms"><span class="headline-fade">{ siteName }</span></h1>
-						<p class="tagline reveal" style="--d: 220ms">{ siteTagline }<span class="cursor" aria-hidden="true"></span></p>
-						<div class="reveal" style="--d: 300ms">
-							@socialLinks()
+		<main class="frame landing-frame" id="content">
+			<section class="landing-hero" aria-label="About">
+				<div class="landing-side">
+					<header class="landing-nav reveal">
+						<a class="landing-brand" href="/" aria-label={ siteName + ", home" }>
+							<img src={ avatarURL } alt="" width="28" height="28" fetchpriority="high" style="view-transition-name: avatar"/>
+							<span>{ siteName }</span>
+						</a>
+						<nav aria-label="Site">
+							<a href="#projects">Projects</a>
+							<a href="/blog">Writing</a>
+						</nav>
+						<button type="button" class="theme-toggle" aria-label="Toggle light and dark mode">
+							<svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" stroke-linecap="round"></path></svg>
+							<svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" stroke-linejoin="round"></path></svg>
+						</button>
+						<a class="landing-studio" href="https://carbonsoft.sh" target="_blank" rel="noopener">
+							@carbonMark()
+							Carbon Software
+						</a>
+					</header>
+					<div class="landing-copy">
+						<p class="landing-eyebrow reveal" style="--d: 80ms">hello, world</p>
+						<h1 class="landing-title reveal" style="--d: 140ms">I build things. Some of them work.</h1>
+						<p class="landing-lede reveal" style="--d: 220ms">I’m { siteName }. I run <a href="https://carbonsoft.sh" target="_blank" rel="noopener">Carbon Software</a>, and write here about building things.</p>
+						<div class="landing-actions reveal" style="--d: 300ms">
+							<a class="landing-cta" href="https://github.com/0mjs" target="_blank" rel="noopener">
+								<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+								Follow on GitHub
+							</a>
+							<a class="landing-link" href="https://x.com/0mjs_" target="_blank" rel="noopener">X</a>
+							<a class="landing-link" href="/rss.xml">RSS</a>
 						</div>
 					</div>
 				</div>
-				<div class="playlist-slot reveal" style="--d: 380ms">
-					<a class="playlist" href="https://open.spotify.com/playlist/1r1aJIB5WP5dUk2jogtpf3" target="_blank" rel="noopener" title="Open on Spotify">
-						<img src={ playlistCoverURL } alt="" width="72" height="72" decoding="async"/>
-						<span class="playlist-copy">
-							<span class="playlist-label">playlist</span>
-							<span class="playlist-title">
-								pocket oranges.
-								@arrow(true)
-							</span>
-						</span>
-					</a>
+				<div class="landing-art reveal" style="--d: 120ms">
+					<img src={ grainURL } alt="" decoding="async" fetchpriority="high"/>
+					if len(posts) > 0 {
+						<div class="landing-glass">
+							<a class="landing-prompt" href={ templ.SafeURL("/blog/" + posts[0].Slug) }>
+								<span class="landing-prompt-label">latest writing</span>
+								<span class="landing-prompt-title">{ posts[0].Title }</span>
+								<span class="landing-prompt-sub">{ posts[0].Subtitle }</span>
+								<span class="landing-prompt-foot">
+									<span class="landing-chip-ghost">{ formatReadTime(posts[0].ReadTime) }</span>
+									<span class="landing-chip-ghost">{ posts[0].Date.Format("Jan 2006") }</span>
+									<span class="landing-go" aria-hidden="true">
+										<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+									</span>
+								</span>
+							</a>
+							<div class="landing-chips">
+								for _, project := range projects {
+									<a class="landing-chip" href={ templ.SafeURL(project.URL) } target="_blank" rel="noopener">{ project.Name } · { project.Description }</a>
+								}
+								<a class="landing-chip" href="https://open.spotify.com/playlist/1r1aJIB5WP5dUk2jogtpf3" target="_blank" rel="noopener"><img src={ playlistCoverURL } alt="" width="20" height="20" decoding="async"/>listening to pocket oranges</a>
+							</div>
+						</div>
+					}
 				</div>
 			</section>
+			<div class="landing-lists">
 			<section class="block" id="projects" aria-labelledby="projects-title" data-reveal>
 				<div class="section-head"><h2 class="eyebrow" id="projects-title">projects</h2></div>
 				for _, group := range projectGroups(projects) {
@@ -85,9 +118,8 @@ templ Home(posts []*model.Post, projects []model.Project) {
 					</ul>
 				</section>
 			}
+			</div>
 		</main>
-		<script src={ avatarScriptURL } defer></script>
-		<script src={ bytesScriptURL } defer></script>
 	}
 }
 

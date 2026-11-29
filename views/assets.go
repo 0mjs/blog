@@ -13,6 +13,7 @@ var (
 	socialImageURL    = assetURL("image/social-card.jpg")
 	socialChipURL     = assetURL("image/social-chip.png")
 	playlistCoverURL  = assetURL("image/pocket-oranges.jpg")
+	grainURL          = assetURL("image/grain.webp")
 	avatarScriptURL   = assetURL("js/avatar.js")
 	bytesScriptURL    = assetURL("js/bytes.js")
 	faviconURL        = assetURL("favicon.ico")
