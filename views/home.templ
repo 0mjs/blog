@@ -9,16 +9,11 @@ import (
 templ Home(posts []*model.Post, projects []model.Project) {
 	@Layout(SEO{Path: "/"}) {
 		<main id="content">
-			<section id="top" class="hero">
+			<section id="top" class="hero hero-tagged">
 				<div class="hero-words">
 					<h1 class="statement" aria-label="Software, mostly on purpose.">
 						@words("Software, mostly on purpose.", 0)
 					</h1>
-					<p class="by">
-						<span class="coin coin-hero" style="view-transition-name: avatar">@mixAvatar("")</span>
-						<span class="who">{ siteName }</span>
-						<span class="quiet">Software engineer, Northern Ireland</span>
-					</p>
 					<div class="pitch">
 						<p>I run <a href="https://carbonsoft.sh" target="_blank" rel="noopener">Carbon Software</a>, and write here about building things.</p>
 						<div class="actions">
@@ -35,18 +30,7 @@ templ Home(posts []*model.Post, projects []model.Project) {
 					</div>
 				</div>
 				<div class="ground" aria-hidden="true"></div>
-				<canvas class="stipple" aria-hidden="true"></canvas>
-				<ol class="deck" hidden>
-					for _, pic := range heroDeck {
-						<li data-src={ pic.URL } data-href={ pic.Href }>{ pic.Name }</li>
-					}
-				</ol>
-				<p class="printing" hidden>
-					<a class="printing-link" href="/"><span class="printing-n"></span><span class="printing-name"></span></a>
-					<button type="button" class="printing-next" aria-label="Next picture">
-						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
-					</button>
-				</p>
+				@nameTag()
 			</section>
 			if len(posts) > 0 {
 				<section id="writing" class="story">
@@ -73,6 +57,50 @@ templ Home(posts []*model.Post, projects []model.Project) {
 			</section>
 		</main>
 	}
+}
+
+// nameTag is Matt's name tag, hanging in the hero on a lanyard. It is a real object as far as the page is
+// concerned: public/js/tag.js gives the straps and the card weight, swing and twist, and it can be picked up,
+// thrown and brushed past. The back shows when it spins.
+templ nameTag() {
+	<canvas class="tag-straps" aria-hidden="true"></canvas>
+	<div class="tag" role="img" aria-label={ siteName + "'s name tag. Software engineer, founder of Carbon Software, Northern Ireland." }>
+		<span class="tag-clip" aria-hidden="true"></span>
+		<div class="tag-card">
+			<div class="tag-face tag-front" aria-hidden="true">
+				<div class="tag-band">
+					<span class="tag-slot"></span>
+					<span class="tag-brand">
+						@mMark()
+						mattjs.me
+					</span>
+					<span class="tag-no">No. 001</span>
+				</div>
+				<div class="tag-body">
+					<div class="tag-top">
+						<span class="tag-photo">@mixAvatar("")</span>
+						<dl class="tag-facts">
+							<div><dt>role</dt><dd>Software engineer</dd></div>
+							<div><dt>company</dt><dd>Carbon Software</dd></div>
+							<div><dt>base</dt><dd>Northern Ireland</dd></div>
+						</dl>
+					</div>
+					<p class="tag-hello">hello, my name is</p>
+					<p class="tag-name">Matt<br/>Stevenson</p>
+					<div class="tag-foot">
+						<span class="tag-bytes">6D 61 74 74</span>
+						<span class="tag-bars"></span>
+					</div>
+				</div>
+			</div>
+			<div class="tag-face tag-back" aria-hidden="true">
+				@mMark()
+				<p>Software, mostly on purpose.</p>
+				<small>{ "if found, return to mattjs.me" }</small>
+			</div>
+		</div>
+	</div>
+	<script type="module" src={ tagScriptURL }></script>
 }
 
 // words sets a line as separate words, so each can rise into place in turn (from n onwards).

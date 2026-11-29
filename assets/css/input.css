@@ -481,3 +481,59 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .prose .then-now { box-shadow: inset 0 0 0 1px var(--line-strong); }
 .prose .then-now th { background: var(--ink); color: var(--page); }
 .prose .fig .art svg { color: var(--ink); }
+
+/* ---------- The name tag: a card on a lanyard in the homepage's hero, moved by public/js/tag.js ---------- */
+.hero-tagged { --ground: 7rem; --poke: 1rem; }
+.hero-tagged .ground { height: clamp(18rem, 50vw, 44rem); }
+.tag-straps { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+/* The tag sits at the clip, where the straps meet; the script turns it about that point */
+.tag { --tag-ink: #1b46c6; --tag-paper: #fbf8ef; position: absolute; top: 0; left: 0; z-index: 3; width: 0; height: 0; perspective: 900px; transform-origin: 0 0; visibility: hidden; will-change: transform; }
+.tag[data-ready] { visibility: visible; }
+.tag-clip { position: absolute; top: -.7rem; left: -.7rem; width: 1.4rem; height: 1.4rem; border: 3px solid #d9dde8; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(16, 44, 138, .35), 0 1px 0 rgba(16, 44, 138, .4); }
+.tag-clip::after { content: ""; position: absolute; top: 100%; left: 50%; width: .5rem; height: 1.15rem; margin-left: -.25rem; border-radius: 0 0 .2rem .2rem; background: linear-gradient(90deg, #aeb6c8, #f1f3f8 45%, #aeb6c8); }
+.tag-card { position: absolute; top: 14px; left: -7.5rem; width: 15rem; height: 22rem; scale: var(--tag-scale, 1); transform-style: preserve-3d; transform-origin: 50% 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; }
+.tag[data-held] .tag-card { cursor: grabbing; }
+.tag-face { position: absolute; inset: 0; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border-radius: .9rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 34px 60px -28px rgba(6, 14, 60, .75), 0 0 0 1px rgba(16, 44, 138, .18); }
+/* The light across the face shifts as the card turns */
+.tag-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .5) 50%, transparent 70%); background-size: 260% 100%; background-position: calc(var(--glint, .5) * 100%) 0; opacity: .5; mix-blend-mode: soft-light; }
+.tag-front { background: var(--tag-paper); color: var(--tag-ink); }
+.tag-band { position: relative; display: flex; flex: none; align-items: flex-end; justify-content: space-between; height: 3.7rem; padding: 0 1rem .65rem; background: var(--tag-ink); color: var(--tag-paper); font: 500 .8rem/1 var(--sans); letter-spacing: -.01em; }
+.tag-slot { position: absolute; top: .6rem; left: 50%; width: 3rem; height: .55rem; margin-left: -1.5rem; border-radius: .3rem; background: #102c8a; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45); }
+.tag-brand { display: inline-flex; align-items: center; gap: .45rem; }
+.tag-brand .m-mark { width: 1.05rem; height: 1.05rem; }
+.tag-no { font: .68rem/1 var(--mono); opacity: .8; }
+.tag-body { display: flex; flex: 1; flex-direction: column; padding: 1rem 1rem .9rem; }
+.tag-top { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: .8rem; align-items: start; }
+.tag-photo { display: block; width: 5.4rem; height: 5.4rem; overflow: hidden; background: #f3e9d2; box-shadow: inset 0 0 0 1px rgba(27, 70, 198, .25); }
+.tag-photo .mix { border-radius: 0; pointer-events: none; }
+.tag-facts { display: grid; gap: .42rem; margin: 0; }
+.tag-facts dt { font: .56rem/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; opacity: .6; }
+.tag-facts dd { margin: 0; font-size: .74rem; font-weight: 520; line-height: 1.2; letter-spacing: -.01em; }
+.tag-hello { margin: auto 0 0; padding-top: .9rem; font: .64rem/1 var(--mono); opacity: .62; }
+.tag-name { margin: .4rem 0 0; font-size: 2.35rem; font-weight: 500; line-height: .92; letter-spacing: -.055em; }
+.tag-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .95rem; padding-top: .7rem; border-top: 1px solid rgba(27, 70, 198, .22); }
+.tag-bytes { font: .64rem/1 var(--mono); letter-spacing: .04em; }
+.tag-bars { flex: 1; max-width: 5.5rem; height: 1.15rem; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 9px, currentColor 9px 12px, transparent 12px 14px); opacity: .85; }
+.tag-back { align-items: center; justify-content: center; gap: 1.1rem; padding: 1.5rem; background: #102c8a; color: var(--tag-paper); text-align: center; transform: rotateY(180deg); }
+.tag-back .m-mark { width: 5.5rem; height: 5.5rem; }
+.tag-back p { margin: 0; max-width: 10rem; font-size: 1.15rem; font-weight: 450; line-height: 1.15; letter-spacing: -.03em; }
+.tag-back small { font: .6rem/1.3 var(--mono); opacity: .7; }
+/* With the tag on the right, the words stand to the left */
+@media (min-width: 64rem) {
+  .hero-tagged .hero-words { align-items: flex-start; width: min(62%, 52rem); padding: 2rem var(--pad) calc(var(--ground) + 2.5rem); text-align: left; }
+  .hero-tagged .statement { max-width: 11ch; }
+  .tag { --tag-scale: 1.12; }
+  .hero-tagged .pitch { align-items: flex-start; }
+  .hero-tagged .actions { justify-content: flex-start; }
+}
+/* On narrower screens the tag hangs first and the words come under it */
+@media (max-width: 63.99rem) {
+  .hero-tagged .hero-words { justify-content: flex-start; padding-top: 28.5rem; }
+  .tag-card { left: -6.5rem; width: 13rem; height: 19.4rem; }
+  .tag-band { height: 3.5rem; }
+  .tag-top { grid-template-columns: 4.6rem minmax(0, 1fr); gap: .65rem; }
+  .tag-photo { width: 4.6rem; height: 4.6rem; }
+  .tag-facts dd { font-size: .68rem; }
+  .tag-name { font-size: 2rem; }
+  .tag-foot { margin-top: .7rem; padding-top: .55rem; }
+}

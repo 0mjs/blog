@@ -18,6 +18,7 @@ var (
 	inkCutwiseURL     = assetURL("image/blue/ink-cutwise.webp")
 	inkPlateURL       = assetURL("image/blue/ink-plate.webp")
 	blueScriptURL     = assetURL("js/blue.js")
+	tagScriptURL      = assetURL("js/tag.js")
 	faviconURL        = assetURL("favicon.ico")
 	favicon32URL      = assetURL("favicon-32x32.png")
 	favicon16URL      = assetURL("favicon-16x16.png")
