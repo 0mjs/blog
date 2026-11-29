@@ -9,8 +9,8 @@ templ BlogList(posts []*model.Post) {
 	@Layout(SEO{Title: "All writing", Description: "Writing by " + siteName + ".", Path: "/blog"}) {
 		<main id="content">
 			@pageHeading("Writing", formatPostCount(len(posts)))
-			<section class="section section-tight">
-				@entries(posts)
+			<section class="story story-tight">
+				@bands(posts)
 			</section>
 		</main>
 	}
@@ -20,56 +20,58 @@ templ BlogListByTag(posts []*model.Post, tag string) {
 	@Layout(SEO{Title: "Posts tagged: " + tag, Description: "Blog posts tagged with " + tag, Path: "/blog/tag/" + tag}) {
 		<main id="content">
 			@pageHeading("#"+tag, formatPostCount(len(posts)))
-			<section class="section section-tight">
-				@entries(posts)
+			<section class="story story-tight">
+				@bands(posts)
 			</section>
 		</main>
 	}
 }
 
-// The heading shared by the archive and tag pages: a band of dusk grain with the title on it.
+// The heading of the archive and tag pages: a strip of sky over the curve of the ground.
 templ pageHeading(title, count string) {
-	<header class="page-head">
-		<img class="page-head-art" src={ grainDuskURL } alt="" decoding="async"/>
-		<h1 class="reveal">{ title }</h1>
-		<p class="reveal" style="--d: 80ms"><em>{ count }</em></p>
+	<header id="top" class="sky">
+		<div class="sky-words">
+			<h1 class="statement statement-small">@words(title, 0)</h1>
+			<p class="quiet">{ count }</p>
+		</div>
+		<div class="ground" aria-hidden="true"></div>
 	</header>
 }
 
-// entries is the editorial list of posts: a swatch of each post's painting, then its title, line and details.
-templ entries(posts []*model.Post) {
+// bands lists posts as carbonsoft.sh lists its principles: one band each, and the band crossing the middle of the
+// screen turns blue (public/js/blue.js).
+templ bands(posts []*model.Post) {
 	if len(posts) == 0 {
 		<p class="empty">Nothing here yet.</p>
 	} else {
-		<ol class="entries">
-			for i, post := range posts {
-				<li class="entry" style={ rowIndex(i) }>
-					<a class="entry-link" href={ templ.SafeURL("/blog/" + post.Slug) }>
-						<span class="entry-swatch" aria-hidden="true"><img src={ artFor(post.Slug) } alt="" loading="lazy" decoding="async"/></span>
-						<span class="entry-copy">
-							<span class="entry-meta">
-								<time datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("Jan 2006") }</time>
-								<span aria-hidden="true">·</span>
-								{ formatReadTime(post.ReadTime) }
-								@mood(post.Mood)
-							</span>
-							<span class="entry-title" style={ postTransition(post.Slug) }>{ post.Title }</span>
-							<span class="entry-sub">{ post.Subtitle }</span>
+		<ul class="bands">
+			for _, post := range posts {
+				<li class="band">
+					<a class="band-in" href={ templ.SafeURL("/blog/" + post.Slug) }>
+						<h3 style={ postTransition(post.Slug) }>{ post.Title }</h3>
+						<span class="band-meta">
+							<time datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("Jan 2006") }</time>
+							<span>{ formatReadTime(post.ReadTime) }</span>
+							@mood(post.Mood)
 						</span>
-						<span class="entry-go" aria-hidden="true">
-							<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
-						</span>
-					</a>
-					if len(post.Tags) > 0 {
-						<span class="entry-tags">
-							for _, tag := range post.Tags {
-								<a href={ templ.SafeURL("/blog/tag/" + tag) }>#{ tag }</a>
+						<span class="band-copy">
+							<span class="line">{ post.Subtitle }</span>
+							if len(post.Tags) > 0 {
+								<span class="text">
+									for i, tag := range post.Tags {
+										if i > 0 {
+											{ " " }
+										}
+										#{ tag }
+									}
+								</span>
 							}
 						</span>
-					}
+						@arrow(false)
+					</a>
 				</li>
 			}
-		</ol>
+		</ul>
 	}
 }
 
@@ -77,57 +79,61 @@ templ BlogPost(post *model.Post) {
 	@Layout(SEO{Title: post.Title, Description: post.Subtitle, Path: "/blog/" + post.Slug, Article: true, Published: post.Date}) {
 		<main id="content">
 			<article>
-				<header class="article-head">
-					<div class="article-art reveal">
-						<img src={ artFor(post.Slug) } alt="" fetchpriority="high" decoding="async"/>
-						<div class="article-glass">
-							<p class="article-meta">
-								<time datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("2 January 2006") }</time>
-								<span aria-hidden="true">·</span>
-								{ formatReadTime(post.ReadTime) }
-								@mood(post.Mood)
+				<header id="top" class="sky sky-post">
+					<div class="sky-words">
+						<p class="sky-meta">
+							<time datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("2 January 2006") }</time>
+							<span aria-hidden="true">·</span>
+							{ formatReadTime(post.ReadTime) }
+							@mood(post.Mood)
+						</p>
+						<h1 class="statement statement-post" style={ titleStyle(post.Slug) }>{ post.Title }</h1>
+						<p class="sky-sub">{ post.Subtitle }</p>
+						if len(post.Tags) > 0 {
+							<p class="sky-tags">
+								for _, tag := range post.Tags {
+									<a href={ templ.SafeURL("/blog/tag/" + tag) }>#{ tag }</a>
+								}
 							</p>
-							<h1 style={ titleStyle(post.Slug) }>{ post.Title }</h1>
-							<p class="article-subtitle">{ post.Subtitle }</p>
-						</div>
+						}
 					</div>
-					if len(post.Tags) > 0 {
-						<div class="article-tags reveal" style="--d: 120ms">
-							for _, tag := range post.Tags {
-								<a href={ templ.SafeURL("/blog/tag/" + tag) }>#{ tag }</a>
-							}
-						</div>
-					}
+					<div class="ground" aria-hidden="true"></div>
 				</header>
 				<div class="prose">@templ.Raw(post.HTML)
 </div>
 				<footer class="article-footer">
-					<a class="button" href="/blog">
+					<a class="btn btn-line" href="/blog">
 						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
 						All writing
 					</a>
-					<a class="button" href="#content">Back to top</a>
+					<a class="btn btn-line" href="#content">Back to top</a>
 				</footer>
 			</article>
 		</main>
 	}
 }
 
-// NotFound is served for any address that isn't a page, with a 404 status.
+// NotFound is served for any address that isn't a page, with a 404 status: the sky and the ground's spiral, with
+// the clearing in the middle left empty.
 templ NotFound() {
 	@Layout(SEO{Title: "Page not found", Description: "This page doesn't exist.", Path: "/404", NoIndex: true}) {
 		<main id="content">
-			<section class="missing">
-				<img class="missing-art" src={ grainNightURL } alt="" decoding="async"/>
-				<div class="missing-glass reveal">
-					<p class="glass-label">404</p>
-					<h1>Nothing here.</h1>
-					<p>This page doesn’t exist, or it moved.</p>
-					<div class="hero-actions">
-						<a class="button button-solid" href="/">Home</a>
-						<a class="button button-glass" href="/blog">All writing</a>
+			<section id="top" class="hero" data-pictures="">
+				<div class="hero-words">
+					<h1 class="statement">Nothing here.</h1>
+					<div class="pitch">
+						<p>This page doesn’t exist, or it moved.</p>
+						<div class="actions">
+							<a class="btn btn-deep" href="/">Home</a>
+							<a class="btn" href="/blog">
+						All writing
+						@arrow(false)
+					</a>
+						</div>
 					</div>
 				</div>
+				<div class="ground" aria-hidden="true"></div>
+				<canvas class="stipple" aria-hidden="true"></canvas>
 			</section>
 		</main>
 	}

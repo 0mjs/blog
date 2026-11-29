@@ -76,8 +76,7 @@ templ Layout(seo SEO) {
 			if seo.Path == "/" {
 				<link rel="preload" href={ avatarURL } as="image" type="image/png" fetchpriority="high"/>
 			}
-			<link rel="preload" href="/assets/fonts/Instrument/InstrumentSans-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
-			<link rel="preload" href="/assets/fonts/Instrument/InstrumentSerif-italic.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+			<link rel="preload" href="/assets/fonts/Geist/Geist.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
 			<link rel="preload" href="/assets/fonts/Geist/GeistMono.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
 			<link rel="stylesheet" href={ stylesheetURL }/>
 		</head>
@@ -86,6 +85,7 @@ templ Layout(seo SEO) {
 			@topbar(seo.Path == "/")
 			{ children... }
 			@footer()
+			<script type="module" src={ blueScriptURL }></script>
 			<script>
 				// Build stamp: "built 3 hours ago"
 				(() => {
@@ -136,26 +136,28 @@ templ Layout(seo SEO) {
 	</html>
 }
 
-// The site-wide bar: a floating glass pill. On the homepage the hero carries the avatar, so it shows just the name
-// (two elements can't share the avatar's view-transition name on one page).
+// The bar, as on carbonsoft.sh: blue while it sits over a sky, cream once the page has moved on (public/js/blue.js).
+// On the homepage the hero carries the portrait, so the bar shows just the name (two elements can't share the
+// avatar's view-transition name on one page).
 templ topbar(home bool) {
-	<header class="topbar">
-		<div class="topbar-pill">
-			<a class="brand" href="/" aria-label={ siteName + ", home" }>
-				if !home {
-					<img class="nav-avatar" src={ avatarURL } alt="" width="28" height="28" style="view-transition-name: avatar"/>
-				}
-				<span class="brand-name">{ siteName }</span>
-			</a>
-			<nav class="topnav" aria-label="Site">
-				<a href="/blog">Writing</a>
-				<a href="/#projects">Projects</a>
-			</nav>
+	<header class="bar" data-sky>
+		<a class="brand" href="/" aria-label={ siteName + ", home" }>
+			if !home {
+				<img class="nav-avatar" src={ avatarURL } alt="" width="28" height="28" style="view-transition-name: avatar"/>
+			}
+			<span>{ siteName }</span>
+		</a>
+		<nav class="bar-nav" aria-label="Site">
+			<a href="/blog">Writing</a>
+			<a href="/#projects">Projects</a>
+			<a href="https://github.com/0mjs" target="_blank" rel="noopener">GitHub</a>
+		</nav>
+		<div class="bar-end">
 			<button type="button" class="theme-toggle" aria-label="Toggle light and dark mode">
 				<svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" stroke-linecap="round"></path></svg>
 				<svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" stroke-linejoin="round"></path></svg>
 			</button>
-			<a class="topbar-studio" href="https://carbonsoft.sh" target="_blank" rel="noopener">
+			<a class="btn btn-small" href="https://carbonsoft.sh" target="_blank" rel="noopener">
 				@carbonMark()
 				<span>Carbon Software</span>
 			</a>
@@ -192,38 +194,47 @@ templ socialLinks() {
 	</nav>
 }
 
+// The foot: the cream ground curves away into blue again, as on carbonsoft.sh.
 templ footer() {
-	<footer class="site-footer">
-		<a class="studio" href="https://carbonsoft.sh" target="_blank" rel="noopener">
-			<img class="studio-art" src={ grainDuskURL } alt="" loading="lazy" decoding="async"/>
-			<span class="studio-card">
-				<span class="studio-mark">
-					@carbonMark()
-				</span>
-				<span class="studio-copy">
-					<small>the company</small>
-					<strong>Carbon Software</strong>
-					<span>Product engineering. We design and build mobile apps, AI systems and web platforms.</span>
-				</span>
-				<span class="studio-go" aria-hidden="true">
-					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"></path></svg>
-				</span>
-			</span>
-		</a>
-		<div class="footer-row">
-			<p class="footer-name">{ siteName }<em> · I build things.</em></p>
-			@socialLinks()
-			<span class="stamp">
+	<footer class="foot">
+		<div class="foot-edge" aria-hidden="true"></div>
+		<div class="foot-in">
+			<div class="founder">
+				<span class="coin coin-large"><span class="print" style={ inkStyle(inkMattURL) } aria-hidden="true"></span></span>
+				<div>
+					<p>{ siteName }</p>
+					<p class="quiet">Software engineer · Founder, Carbon Software</p>
+				</div>
+			</div>
+			<a class="foot-link" href="https://carbonsoft.sh" target="_blank" rel="noopener">
+				@carbonMark()
+				carbonsoft.sh
+				@arrow(true)
+			</a>
+		</div>
+		<div class="foot-end">
+			<p class="stamp">
+				© { time.Now().Format("2006") } { siteName }
 				if build.Commit != "" {
+					<span aria-hidden="true">·</span>
 					<a href={ templ.SafeURL(build.URL) } target="_blank" rel="noopener" title="Built from this commit">{ commitLabel() }</a>
 					<span aria-hidden="true">·</span>
 					<time datetime={ build.Time.Format(time.RFC3339) } data-ago>{ build.Time.Format("2 Jan 2006") }</time>
-					<span aria-hidden="true">·</span>
 				}
-				© { time.Now().Format("2006") }
-			</span>
+			</p>
+			<nav aria-label="Footer">
+				<a href="/blog">Writing</a>
+				<a href="https://github.com/0mjs" target="_blank" rel="noopener">GitHub</a>
+				<a href="https://x.com/0mjs_" target="_blank" rel="noopener">X</a>
+				<a href="/rss.xml">RSS</a>
+			</nav>
 		</div>
 	</footer>
+}
+
+// inkStyle prints an ink map in the colour of the text around it.
+func inkStyle(url string) templ.SafeCSS {
+	return templ.SafeCSS("--ink-map: url(" + url + ")")
 }
 
 // The image a link preview shows. Posts get the square paint chip as a small card; every other page gets the

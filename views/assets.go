@@ -13,11 +13,13 @@ var (
 	socialImageURL    = assetURL("image/social-card.jpg")
 	socialChipURL     = assetURL("image/social-chip.png")
 	playlistCoverURL  = assetURL("image/pocket-oranges.jpg")
-	grainURL          = assetURL("image/grain.webp")
-	grainNightURL     = assetURL("image/grain-night.webp")
-	grainWarmURL      = assetURL("image/grain-warm.webp")
-	grainCoolURL      = assetURL("image/grain-cool.webp")
-	grainDuskURL      = assetURL("image/grain-dusk.webp")
+	portraitURL       = assetURL("image/blue/portrait.webp")
+	inkMattURL        = assetURL("image/blue/ink-matt.webp")
+	inkCutwiseURL     = assetURL("image/blue/ink-cutwise.webp")
+	inkPlateURL       = assetURL("image/blue/ink-plate.webp")
+	blueScriptURL     = assetURL("js/blue.js")
+	// The pictures the hero prints in dots, in turn: the portrait, then three scenes
+	heroPictures = portraitURL + " " + assetURL("image/blue/scene-the-great-man-is-he.webp") + " " + assetURL("image/blue/scene-the-tree-which-fills-the.webp") + " " + assetURL("image/blue/scene-what-is-great-in-man.webp")
 	avatarScriptURL   = assetURL("js/avatar.js")
 	bytesScriptURL    = assetURL("js/bytes.js")
 	faviconURL        = assetURL("favicon.ico")
@@ -36,14 +38,3 @@ func assetURL(name string) string {
 	return fmt.Sprintf("/assets/%s?v=%x", name, hash[:8])
 }
 
-// artFor picks the grain painting that colours a post or project: warm for the hex-editing post and CutWise,
-// cool for Go and Zinc, and the dusk painting for anything else.
-func artFor(key string) string {
-	switch key {
-	case "hex-editing", "cutwise":
-		return grainWarmURL
-	case "gopher-nation", "zinc":
-		return grainCoolURL
-	}
-	return grainDuskURL
-}
