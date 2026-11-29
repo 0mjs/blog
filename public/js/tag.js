@@ -158,7 +158,10 @@ function start() {
     nod *= 0.955;
   }
 
-  function strap(chain, shade) {
+  // A strap is woven webbing: a soft shadow under it, hemmed edges a shade darker than the face, fine ribs across
+  // the weave (a dash pattern, so they follow the strap round its curves), a dull sheen down the middle where it
+  // rounds over, and a line of stitching.
+  function strap(chain, face, edge) {
     pen.beginPath();
     pen.moveTo(chain[0].x, chain[0].y);
     for (let i = 1; i < chain.length - 1; i++) {
@@ -169,22 +172,29 @@ function start() {
     pen.lineTo(end.x, end.y);
     pen.lineCap = "butt";
     pen.lineJoin = "round";
-    pen.setLineDash([]);
-    pen.lineWidth = 15;
-    pen.strokeStyle = shade;
-    pen.stroke();
-    // A line of stitching down the middle
-    pen.lineWidth = 1.2;
-    pen.setLineDash([5, 6]);
-    pen.strokeStyle = "rgba(27, 70, 198, 0.55)";
-    pen.stroke();
+    const layer = (width, style, dash = []) => {
+      pen.lineWidth = width;
+      pen.strokeStyle = style;
+      pen.setLineDash(dash);
+      pen.stroke();
+    };
+    pen.save();
+    pen.shadowColor = "rgba(6, 14, 60, 0.3)";
+    pen.shadowBlur = 7;
+    pen.shadowOffsetY = 3;
+    layer(15, edge);
+    pen.restore();
+    layer(12.6, face);
+    layer(12.6, "rgba(16, 44, 138, 0.035)", [0.5, 0.9]);
+    layer(6, "rgba(255, 255, 255, 0.12)");
+    layer(0.9, "rgba(16, 44, 138, 0.2)", [2.2, 2.4]);
   }
 
   function draw() {
     pen.clearRect(0, 0, W, H);
     // The strap behind is a shade darker than the one in front
-    strap(straps[0], "#ddd2b8");
-    strap(straps[1], "#f3e9d2");
+    strap(straps[0], "#ddd2b8", "#cbbfa4");
+    strap(straps[1], "#f3e9d2", "#ddd1b6");
     const turn = Math.atan2(B.y - A.y, B.x - A.x) - Math.PI / 2;
     tag.style.transform = `translate3d(${A.x.toFixed(2)}px, ${A.y.toFixed(2)}px, 0) rotate(${turn.toFixed(4)}rad)`;
     card.style.transform = `rotateX(${lean.toFixed(4)}rad) rotateY(${twist.toFixed(4)}rad)`;

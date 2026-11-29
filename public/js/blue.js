@@ -22,7 +22,8 @@ if (bar) {
 
 // The mixed portraits: the nearer the pointer, the larger the lens the photo shows through. It is full size over
 // the portrait itself and closes to nothing about 14 portrait-widths away.
-const mixes = [...document.querySelectorAll(".mix")];
+// (not the name tag's photo: it is printed on the card, and the lens moving over it looks like the hair moving)
+const mixes = [...document.querySelectorAll(".mix")].filter((el) => !el.closest(".tag"));
 if (mixes.length && matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   let frame = 0, px = -1e4, py = -1e4;
   const draw = () => {
