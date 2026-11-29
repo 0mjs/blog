@@ -189,7 +189,8 @@ function start() {
     tag.style.transform = `translate3d(${A.x.toFixed(2)}px, ${A.y.toFixed(2)}px, 0) rotate(${turn.toFixed(4)}rad)`;
     card.style.transform = `rotateX(${lean.toFixed(4)}rad) rotateY(${twist.toFixed(4)}rad)`;
     // The light catches the face as it turns
-    card.style.setProperty("--glint", (0.5 + Math.sin(twist + turn * 2) * 0.5).toFixed(3));
+    // At rest the streak sits towards the top corner; a swing or a turn slides it across the face
+    card.style.setProperty("--glint", Math.min(0.95, Math.max(0.05, 0.64 - turn * 0.9 - Math.sin(twist) * 0.5 + lean)).toFixed(3));
   }
 
   function tick(now) {

@@ -494,8 +494,17 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .tag-card { position: absolute; top: 14px; left: -7.5rem; width: 15rem; height: 22rem; scale: var(--tag-scale, 1); transform-style: preserve-3d; transform-origin: 50% 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; }
 .tag[data-held] .tag-card { cursor: grabbing; }
 .tag-face { position: absolute; inset: 0; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border-radius: .9rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 34px 60px -28px rgba(6, 14, 60, .75), 0 0 0 1px rgba(16, 44, 138, .18); }
-/* The light across the face shifts as the card turns */
-.tag-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .5) 50%, transparent 70%); background-size: 260% 100%; background-position: calc(var(--glint, .5) * 100%) 0; opacity: .5; mix-blend-mode: soft-light; }
+/* The laminate over each face: a broad gloss from above, a bright edge where the light meets it, and a soft streak
+   of reflection that slides across as the card swings and turns (--glint, set by tag.js) */
+.tag-face::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(104deg, transparent 38%, rgba(255, 255, 255, .16) 45%, rgba(255, 255, 255, .42) 49%, rgba(255, 255, 255, .12) 53%, transparent 62%),
+    linear-gradient(172deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 28%, transparent 50%);
+  background-size: 320% 100%, 100% 100%;
+  background-position: calc(var(--glint, .62) * 100%) 0, 0 0;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(255, 255, 255, .14);
+  mix-blend-mode: screen; }
 .tag-front { background: var(--tag-paper); color: var(--tag-ink); }
 .tag-band { position: relative; display: flex; flex: none; align-items: flex-end; justify-content: space-between; height: 3.7rem; padding: 0 1rem .65rem; background: var(--tag-ink); color: var(--tag-paper); font: 500 .8rem/1 var(--sans); letter-spacing: -.01em; }
 .tag-slot { position: absolute; top: .6rem; left: 50%; width: 3rem; height: .55rem; margin-left: -1.5rem; border-radius: .3rem; background: #102c8a; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45); }
