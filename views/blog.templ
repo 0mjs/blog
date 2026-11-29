@@ -10,7 +10,7 @@ templ BlogList(posts []*model.Post) {
 		<main id="content">
 			@pageHeading("Writing", formatPostCount(len(posts)))
 			<section class="story story-tight">
-				@bands(posts)
+				@postRows(posts)
 			</section>
 		</main>
 	}
@@ -21,7 +21,7 @@ templ BlogListByTag(posts []*model.Post, tag string) {
 		<main id="content">
 			@pageHeading("#"+tag, formatPostCount(len(posts)))
 			<section class="story story-tight">
-				@bands(posts)
+				@postRows(posts)
 			</section>
 		</main>
 	}
@@ -38,34 +38,21 @@ templ pageHeading(title, count string) {
 	</header>
 }
 
-// bands lists posts as carbonsoft.sh lists its principles: one band each, and the band crossing the middle of the
-// screen turns blue (public/js/blue.js).
-templ bands(posts []*model.Post) {
+// postRows is the list of posts: one compact row each, which turns blue under the pointer.
+templ postRows(posts []*model.Post) {
 	if len(posts) == 0 {
 		<p class="empty">Nothing here yet.</p>
 	} else {
-		<ul class="bands">
+		<ul class="posts">
 			for _, post := range posts {
-				<li class="band">
-					<a class="band-in" href={ templ.SafeURL("/blog/" + post.Slug) }>
-						<h3 style={ postTransition(post.Slug) }>{ post.Title }</h3>
-						<span class="band-meta">
-							<time datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("Jan 2006") }</time>
-							<span>{ formatReadTime(post.ReadTime) }</span>
+				<li>
+					<a class="post-row" href={ templ.SafeURL("/blog/" + post.Slug) }>
+						<time class="post-date" datetime={ post.Date.Format("2006-01-02") }>{ post.Date.Format("Jan 2006") }</time>
+						<span class="post-title" style={ postTransition(post.Slug) }>{ post.Title }</span>
+						<span class="post-sub">{ post.Subtitle }</span>
+						<span class="post-meta">
+							{ formatReadTime(post.ReadTime) }
 							@mood(post.Mood)
-						</span>
-						<span class="band-copy">
-							<span class="line">{ post.Subtitle }</span>
-							if len(post.Tags) > 0 {
-								<span class="text">
-									for i, tag := range post.Tags {
-										if i > 0 {
-											{ " " }
-										}
-										#{ tag }
-									}
-								</span>
-							}
 						</span>
 						@arrow(false)
 					</a>
@@ -118,7 +105,7 @@ templ BlogPost(post *model.Post) {
 templ NotFound() {
 	@Layout(SEO{Title: "Page not found", Description: "This page doesn't exist.", Path: "/404", NoIndex: true}) {
 		<main id="content">
-			<section id="top" class="hero" data-pictures="">
+			<section id="top" class="hero">
 				<div class="hero-words">
 					<h1 class="statement">Nothing here.</h1>
 					<div class="pitch">

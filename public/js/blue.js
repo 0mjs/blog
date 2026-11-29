@@ -53,44 +53,60 @@ if (mixes.length && matchMedia("(hover: hover)").matches && !matchMedia("(prefer
   addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(draw); }, { passive: true });
 }
 
-// Bands: whichever one a line across the middle of the screen crosses is lit
-const bands = document.querySelectorAll(".band");
-if (bands.length && "IntersectionObserver" in window) {
-  const watch = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) e.target.toggleAttribute("data-on", e.isIntersecting);
-    },
-    { rootMargin: "-50% 0px -50% 0px" },
-  );
-  bands.forEach((b) => watch.observe(b));
-}
-
-// The stipple, in the hero's ground. Blue dots on cream; in dark mode the ground is night, so they print in cream.
-// Changing the theme draws it again in the new inks, on the picture it was showing.
+// The stipple, in the hero. Blue dots on cream; in dark mode the ground is night, so they print in cream.
+// The deck is our own illustrations, printed one after another: the caption under the picture says what it is and
+// links to it, and the arrow beside it prints the next. Changing the theme draws it again in the new inks.
 const canvas = document.querySelector(".stipple");
 const ground = document.querySelector(".ground");
 if (hero && canvas && ground) {
-  const pictures = (hero.dataset.pictures || "").split(" ").filter(Boolean);
+  const deck = [...hero.querySelectorAll(".deck li")].map((li) => ({ src: li.dataset.src, href: li.dataset.href, name: li.textContent.trim() }));
+  const caption = hero.querySelector(".printing");
   const inks = () => (document.documentElement.dataset.theme === "dark" ? { ink: CREAM, light: CREAM } : { ink: BLUE, light: CREAM });
-  let stipple = null;
-  let at = 0;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const HOLD = 8500;
+  let stipple = null, at = 0, timer = 0, held = false;
+
+  const label = () => {
+    if (!caption || !deck.length) return;
+    const pic = deck[at];
+    const link = caption.querySelector(".printing-link");
+    link.href = pic.href;
+    if (/^https?:/.test(pic.href)) { link.target = "_blank"; link.rel = "noopener"; } else { link.removeAttribute("target"); link.removeAttribute("rel"); }
+    caption.querySelector(".printing-n").textContent = `${String(at + 1).padStart(2, "0")} / ${String(deck.length).padStart(2, "0")}`;
+    caption.querySelector(".printing-name").textContent = pic.name;
+    caption.hidden = false;
+    caption.dataset.state = "in";
+  };
+  const wait = () => {
+    clearTimeout(timer);
+    if (still || deck.length < 2) return;
+    timer = setTimeout(() => {
+      if (held || document.visibilityState !== "visible" || hero.getBoundingClientRect().bottom < 0) return wait();
+      go((at + 1) % deck.length);
+    }, HOLD);
+  };
+  const go = (next) => {
+    at = next;
+    stipple?.show(deck[at].src);
+    // The caption changes as the new picture starts to rise
+    if (caption) caption.dataset.state = "out";
+    setTimeout(label, still ? 0 : 900);
+    wait();
+  };
   const start = () => {
     try {
       stipple?.destroy();
       stipple = createStipple(canvas, ground, hero, inks());
-      if (pictures.length) stipple.show(pictures[at]);
+      if (deck.length) stipple.show(deck[at].src);
     } catch (e) {
       canvas.dataset.nogl = "";
     }
   };
   start();
+  label();
+  wait();
   new MutationObserver(start).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (pictures.length > 1 && !still) {
-    setInterval(() => {
-      if (!stipple || document.visibilityState !== "visible" || hero.getBoundingClientRect().bottom < 0) return;
-      at = (at + 1) % pictures.length;
-      stipple.show(pictures[at]);
-    }, 9000);
-  }
+  caption?.querySelector(".printing-next")?.addEventListener("click", () => go((at + 1) % deck.length));
+  caption?.addEventListener("pointerenter", () => (held = true));
+  caption?.addEventListener("pointerleave", () => (held = false));
 }

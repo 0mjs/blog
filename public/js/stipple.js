@@ -30,6 +30,8 @@ uniform vec4 u_hole;
 uniform vec3 u_ptr;
 uniform vec3 u_ink;
 uniform vec3 u_light;
+uniform vec2 u_tilt;
+uniform vec3 u_orb;
 varying vec4 v_col;
 
 float inout_(float t) {
@@ -63,6 +65,27 @@ void main() {
     // Scrolling away lays the picture down into the spiral
     p.y = mix(p.y, u_disc + (p.y - u_pic.y) * ${FLAT}, u_melt);
     p.x = mix(p.x, u_pic.x + (p.x - u_pic.x) * 1.3, u_melt);
+    // The print is a shallow relief: heavier dots stand nearer, so it turns a little towards the pointer
+    float depth = a_size.y - 0.8;
+    p.x = u_pic.x + (p.x - u_pic.x) * (1.0 - 0.05 * abs(u_tilt.x)) + depth * 34.0 * u_tilt.x * up;
+    p.y += depth * 16.0 * u_tilt.y * up;
+  } else if (a_kind > 2.5) {
+    // The orb: dots on a sphere, turning, lit from the upper left; only the near side shows
+    float ang = u_now * 0.2 + u_tilt.x * 0.7;
+    vec3 q = vec3(a_from.x, a_from.y, a_rest.x);
+    q = vec3(q.x * cos(ang) + q.z * sin(ang), q.y, -q.x * sin(ang) + q.z * cos(ang));
+    q = vec3(q.x, q.y * 0.94 - q.z * 0.34, q.y * 0.34 + q.z * 0.94);
+    p = u_orb.xy + q.xy * u_orb.z + u_tilt * 12.0;
+    float lit = clamp(dot(q, vec3(-0.46, -0.55, 0.69)), 0.0, 1.0);
+    size = a_size.x * (0.3 + 1.25 * lit);
+    alpha = smoothstep(-0.05, 0.15, q.z) * (0.12 + 0.88 * lit);
+  } else if (a_kind > 1.5) {
+    // Stars: a few quiet dots in the sky, drifting and twinkling, each at its own depth
+    p = a_from + u_tilt * (3.0 + 10.0 * a_seed);
+    p.x += sin(u_now * 0.06 + a_seed * 6.2832) * 6.0;
+    float tw = 0.5 + 0.5 * sin(u_now * (0.5 + a_seed * 1.4) + a_seed * 31.0);
+    size = a_size.x * (0.75 + 0.45 * tw);
+    alpha = (0.18 + 0.62 * tw) * (1.0 - smoothstep(horizon(p.x) - 70.0, horizon(p.x) - 10.0, p.y));
   } else {
     float r = a_from.x;
     // A ripple runs out through the rings when a picture pours into them
@@ -213,7 +236,7 @@ function createStipple(canvas, ground, stage, colours) {
   attribute("a_seed", 1, 10);
   attribute("a_kind", 1, 11);
   const u = Object.fromEntries(
-    ["u_res", "u_dpr", "u_time", "u_now", "u_pic", "u_disc", "u_box", "u_spin", "u_wave", "u_melt", "u_h", "u_hole", "u_ptr", "u_ink", "u_light"].map((n) => [
+    ["u_res", "u_dpr", "u_time", "u_now", "u_pic", "u_disc", "u_box", "u_spin", "u_wave", "u_melt", "u_h", "u_hole", "u_ptr", "u_ink", "u_light", "u_tilt", "u_orb"].map((n) => [
       n,
       gl.getUniformLocation(program, n)
     ])
@@ -234,6 +257,7 @@ function createStipple(canvas, ground, stage, colours) {
   let seen = true;
   let melt = 0, meltWant = 0;
   const ptr = { x: -999, y: -999, s: 0, want: 0 };
+  const tilt = { x: 0, y: 0, wx: 0, wy: 0 };
   const at = (i) => (ringCount + i) * STRIDE;
   function where(i, time) {
     const o = at(i);
@@ -291,7 +315,11 @@ function createStipple(canvas, ground, stage, colours) {
     const turns = Math.max(0.5, (far - r0) / gap);
     const length = Math.PI * turns * (2 * r0 + gap * turns);
     const rings = Math.round(clamp(length * 0.85, 1500, 26e3));
-    const next = new Float32Array((rings + N) * STRIDE);
+    const stars = small ? 46 : 130;
+    const orb = small ? 0 : 900;
+    const orbR = clamp(w * 0.034, 30, 56);
+    gl.uniform3f(u.u_orb, w * 0.815, Math.max(orbR + 36, top * 0.3), orbR);
+    const next = new Float32Array((rings + stars + orb + N) * STRIDE);
     for (let i = 0; i < rings; i++) {
       const o = i * STRIDE;
       const t = (-r0 + Math.sqrt(r0 * r0 + 2 * gap * Math.random() * (r0 * turns + gap * turns * turns / 2))) / gap;
@@ -303,9 +331,29 @@ function createStipple(canvas, ground, stage, colours) {
       next[o + 10] = Math.random();
       next[o + 11] = 1;
     }
-    if (data.length) next.set(data.subarray(ringCount * STRIDE), rings * STRIDE);
+    for (let i = 0; i < stars; i++) {
+      const o = (rings + i) * STRIDE;
+      next[o] = Math.random() * w;
+      next[o + 1] = Math.random() * Math.max(60, top + 40);
+      next[o + 6] = 0.7 + Math.random() * Math.random() * 1.5;
+      next[o + 10] = Math.random();
+      next[o + 11] = 2;
+    }
+    // Spread evenly over the sphere (a Fibonacci lattice), so the orb reads as a solid, shaded ball of dots
+    for (let i = 0; i < orb; i++) {
+      const o = (rings + stars + i) * STRIDE;
+      const y = 1 - 2 * (i + 0.5) / orb, rad = Math.sqrt(1 - y * y), th = i * 2.399963;
+      next[o] = rad * Math.cos(th);
+      next[o + 1] = y;
+      next[o + 2] = rad * Math.sin(th);
+      next[o + 6] = 0.95 + Math.random() * 0.25;
+      next[o + 10] = Math.random();
+      next[o + 11] = 3;
+    }
+    const fixed = rings + stars + orb;
+    if (data.length) next.set(data.subarray(ringCount * STRIDE), fixed * STRIDE);
     data = next;
-    ringCount = rings;
+    ringCount = fixed;
     if (shown) {
       for (let i = 0; i < N; i++) {
         const o = at(i);
@@ -333,6 +381,9 @@ function createStipple(canvas, ground, stage, colours) {
     gl.uniform1f(u.u_spin, clock * 0.015);
     gl.uniform1f(u.u_wave, clamp((now - rippled) / 1e3, -1, 60));
     gl.uniform1f(u.u_melt, melt);
+    tilt.x += (tilt.wx - tilt.x) * Math.min(1, dt / 380);
+    tilt.y += (tilt.wy - tilt.y) * Math.min(1, dt / 380);
+    gl.uniform2f(u.u_tilt, tilt.x, tilt.y);
     gl.uniform3f(u.u_ptr, ptr.x, ptr.y, ptr.s);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.POINTS, 0, shown ? ringCount + N : ringCount);
@@ -402,8 +453,13 @@ function createStipple(canvas, ground, stage, colours) {
     ptr.x = e.clientX - rect.left;
     ptr.y = e.clientY - rect.top;
     ptr.want = ptr.y > -40 ? 1 : 0;
+    tilt.wx = clamp((ptr.x - w / 2) / (w / 2), -1, 1);
+    tilt.wy = clamp((ptr.y - h / 2) / (h / 2), -1, 1);
   };
-  const leave = () => ptr.want = 0;
+  const leave = () => {
+    ptr.want = 0;
+    tilt.wx = tilt.wy = 0;
+  };
   const scroll = () => {
     const rect = stage.getBoundingClientRect();
     const gone = clamp(-rect.top / Math.max(1, rect.height), 0, 1);

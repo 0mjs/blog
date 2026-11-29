@@ -13,17 +13,11 @@ var (
 	socialImageURL    = assetURL("image/social-card.jpg")
 	socialChipURL     = assetURL("image/social-chip.png")
 	playlistCoverURL  = assetURL("image/pocket-oranges.jpg")
-	portraitURL       = assetURL("image/blue/portrait.webp")
 	mixStippleURL     = assetURL("image/blue/mix-stipple.webp")
 	mixPhotoURL       = assetURL("image/blue/mix-photo.webp")
-	inkMattURL        = assetURL("image/blue/ink-matt.webp")
 	inkCutwiseURL     = assetURL("image/blue/ink-cutwise.webp")
 	inkPlateURL       = assetURL("image/blue/ink-plate.webp")
 	blueScriptURL     = assetURL("js/blue.js")
-	// The pictures the hero prints in dots, in turn: the portrait, then three scenes
-	heroPictures = portraitURL + " " + assetURL("image/blue/scene-the-great-man-is-he.webp") + " " + assetURL("image/blue/scene-the-tree-which-fills-the.webp") + " " + assetURL("image/blue/scene-what-is-great-in-man.webp")
-	avatarScriptURL   = assetURL("js/avatar.js")
-	bytesScriptURL    = assetURL("js/bytes.js")
 	faviconURL        = assetURL("favicon.ico")
 	favicon32URL      = assetURL("favicon-32x32.png")
 	favicon16URL      = assetURL("favicon-16x16.png")
@@ -40,3 +34,16 @@ func assetURL(name string) string {
 	return fmt.Sprintf("/assets/%s?v=%x", name, hash[:8])
 }
 
+// picture is an illustration the hero prints in dots, with what it stands for and where that lives.
+type picture struct {
+	URL, Name, Href string
+}
+
+// heroDeck is printed one after another on the homepage's horizon (public/js/blue.js).
+var heroDeck = []picture{
+	{assetURL("image/blue/deck-gopher.webp"), "Gopher Nation", "/blog/gopher-nation"},
+	{assetURL("image/blue/deck-console.webp"), "Simple Beginnings", "/blog/hex-editing"},
+	{assetURL("image/blue/deck-zinc.webp"), "Zinc", "https://zinc.carbonsoft.sh"},
+	{assetURL("image/blue/deck-orange.webp"), "pocket oranges.", "https://open.spotify.com/playlist/1r1aJIB5WP5dUk2jogtpf3"},
+	{assetURL("image/blue/deck-desk.webp"), "All writing", "/blog"},
+}

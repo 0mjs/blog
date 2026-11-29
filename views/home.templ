@@ -9,7 +9,7 @@ import (
 templ Home(posts []*model.Post, projects []model.Project) {
 	@Layout(SEO{Path: "/"}) {
 		<main id="content">
-			<section id="top" class="hero" data-pictures={ heroPictures }>
+			<section id="top" class="hero">
 				<div class="hero-words">
 					<h1 class="statement" aria-label="Software, mostly on purpose.">
 						@words("Software, mostly on purpose.", 0)
@@ -36,6 +36,17 @@ templ Home(posts []*model.Post, projects []model.Project) {
 				</div>
 				<div class="ground" aria-hidden="true"></div>
 				<canvas class="stipple" aria-hidden="true"></canvas>
+				<ol class="deck" hidden>
+					for _, pic := range heroDeck {
+						<li data-src={ pic.URL } data-href={ pic.Href }>{ pic.Name }</li>
+					}
+				</ol>
+				<p class="printing" hidden>
+					<a class="printing-link" href="/"><span class="printing-n"></span><span class="printing-name"></span></a>
+					<button type="button" class="printing-next" aria-label="Next picture">
+						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+					</button>
+				</p>
 			</section>
 			if len(posts) > 0 {
 				<section id="writing" class="story">
@@ -43,7 +54,7 @@ templ Home(posts []*model.Post, projects []model.Project) {
 						<h2>Writing</h2>
 						<p>Notes on the things I make, the things that break, and whatever else won’t leave me alone.</p>
 					</div>
-					@bands(posts)
+					@postRows(posts)
 					<p class="more"><a class="btn btn-line" href="/blog">
 						All writing
 						@arrow(false)
