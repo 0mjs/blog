@@ -6,13 +6,15 @@
     "write": "go run ./cmd/editor",
     "css": "tailwindcss -i ./assets/css/input.css -o ./public/app.css --minify",
     "css:watch": "tailwindcss -i ./assets/css/input.css -o ./public/app.css --watch",
-    "build:static": "npm run css && go run ./cmd/export",
+    "build:static": "npm run css && go run ./cmd/export && npm run minify",
+    "minify": "esbuild dist/assets/js/*.js --minify --format=esm --target=es2020 --outdir=dist/assets/js --allow-overwrite --log-level=warning",
     "preview:worker": "npm run build:static && wrangler dev",
     "deploy": "npm run build:static && wrangler deploy",
     "deploy:dry-run": "npm run build:static && wrangler deploy --dry-run"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
+    "esbuild": "^0.28.1",
     "tailwindcss": "^4.3.3",
     "wrangler": "4.131.0"
   },

@@ -8,22 +8,33 @@ import (
 )
 
 var (
-	stylesheetURL     = assetURL("app.css")
-	avatarURL         = assetURL("image/matt.png")
 	socialImageURL    = assetURL("image/social-card.jpg")
 	socialChipURL     = assetURL("image/social-chip.png")
-	playlistCoverURL  = assetURL("image/pocket-oranges.jpg")
+	playlistCoverURL  = assetURL("image/pocket-oranges-64.webp")
 	mixStippleURL     = assetURL("image/blue/mix-stipple.webp")
 	mixPhotoURL       = assetURL("image/blue/mix-photo.webp")
+	mixStipple128URL  = assetURL("image/blue/mix-stipple-128.webp")
+	mixPhoto128URL    = assetURL("image/blue/mix-photo-128.webp")
 	inkCutwiseURL     = assetURL("image/blue/ink-cutwise.webp")
 	inkPlateURL       = assetURL("image/blue/ink-plate.webp")
 	blueScriptURL     = assetURL("js/blue.js")
 	tagScriptURL      = assetURL("js/tag.js")
+	stippleScriptURL  = assetURL("js/stipple.js")
 	faviconURL        = assetURL("favicon.ico")
 	favicon32URL      = assetURL("favicon-32x32.png")
 	favicon16URL      = assetURL("favicon-16x16.png")
 	appleTouchIconURL = assetURL("apple-touch-icon.png")
 )
+
+// stylesheet is the whole of app.css, set inline in every page's head: it is small, and a page then paints
+// without waiting on a second request.
+var stylesheet = func() string {
+	data, err := publicfs.FS.ReadFile("app.css")
+	if err != nil {
+		panic(fmt.Sprintf("missing stylesheet: %v", err))
+	}
+	return string(data)
+}()
 
 // Version mutable assets by their content so a deployment bypasses old browser caches.
 func assetURL(name string) string {

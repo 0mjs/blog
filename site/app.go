@@ -75,11 +75,9 @@ func NewApp() (*zinc.App, error) {
 
 func cacheAssets(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch {
-		case strings.HasPrefix(r.URL.Path, "/assets/fonts/"):
+		// Every asset is addressed by its content (a ?v= hash, or a font that never changes), so it can be kept
+		if strings.HasPrefix(r.URL.Path, "/assets/") {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-		case r.URL.Path == "/assets/image/matt.png":
-			w.Header().Set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800")
 		}
 		next.ServeHTTP(w, r)
 	})

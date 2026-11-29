@@ -102,9 +102,6 @@ const headers = `/*
   Content-Security-Policy: default-src 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
 
 /assets/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-
-/assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
 `
 

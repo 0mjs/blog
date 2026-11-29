@@ -53,7 +53,7 @@ a { color: inherit; text-decoration: none; }
 svg { width: 1rem; height: 1rem; flex: none; }
 .skip-link { position: fixed; top: -5rem; left: 1rem; z-index: 60; padding: .6rem 1rem; background: var(--ink); color: var(--page); font-size: .875rem; }
 .skip-link:focus { top: .75rem; }
-.quiet { opacity: .62; }
+.quiet { opacity: .85; }
 .empty { padding: 2rem var(--pad); opacity: .7; }
 .row-arrow { width: .8rem; height: .8rem; transition: transform .35s var(--ease-out); }
 
@@ -111,10 +111,10 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .printing-next:hover { transform: translateX(2px); }
 .printing-next svg { width: .7rem; height: .7rem; }
 .statement { margin: 0; max-width: min(92vw, 60rem); font-size: clamp(2.6rem, 6.4vw, 6rem); font-weight: 350; line-height: 1.02; letter-spacing: -.048em; text-wrap: balance; }
-.statement .word { display: inline-block; animation: word-in 1.2s var(--ease-out) both; animation-delay: calc(250ms + var(--i, 0) * 60ms); }
+.statement .word { display: inline-block; animation: word-in .9s var(--ease-out) both; animation-delay: calc(60ms + var(--i, 0) * 45ms); }
 @keyframes word-in { from { opacity: 0; transform: translateY(.45em); } }
 
-.by { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem .7rem; margin: -.5rem 0 0; font-size: 14px; animation: by-in 1s var(--ease-out) .8s both; }
+.by { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem .7rem; margin: -.5rem 0 0; font-size: 14px; animation: by-in .8s var(--ease-out) .35s both; }
 @keyframes by-in { from { opacity: 0; transform: translateY(6px); } }
 .who { font-weight: 560; }
 /* A face printed on a cream coin */
@@ -122,7 +122,7 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .coin img { width: 100%; height: 100%; object-fit: cover; }
 .coin .print { position: absolute; inset: 0; }
 .coin-large { width: 2.75rem; height: 2.75rem; }
-.pitch { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; animation: by-in 1s var(--ease-out) 1s both; }
+.pitch { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; animation: by-in .8s var(--ease-out) .4s both; }
 .pitch p { margin: 0; font-size: 1.1875rem; font-weight: 450; letter-spacing: -.015em; }
 .pitch a:not(.btn) { text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--white) 45%, transparent); text-underline-offset: 4px; }
 .pitch a:not(.btn):hover { text-decoration-color: var(--white); }
@@ -404,15 +404,15 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .founder { display: flex; align-items: center; gap: .85rem; font-size: 14.5px; line-height: 1.35; }
 .founder p { margin: 0; }
 .founder p:first-child { font-weight: 560; letter-spacing: -.01em; }
-.foot-link { display: inline-flex; align-items: center; gap: .5rem; font-size: 14px; opacity: .75; transition: opacity .3s ease; }
+.foot-link { display: inline-flex; align-items: center; gap: .5rem; font-size: 14px; opacity: .85; transition: opacity .3s ease; }
 .foot-link .carbon-mark { width: 1rem; height: 1rem; }
 .foot-link:hover { opacity: 1; }
 .foot-end { margin-top: 2.25rem; padding-top: 1.4rem; border-top: 1px solid color-mix(in oklab, var(--cream) 22%, transparent); font-size: 13px; }
 .foot-end p { margin: 0; }
-.stamp { display: flex; flex-wrap: wrap; gap: .45rem; opacity: .66; }
+.stamp { display: flex; flex-wrap: wrap; gap: .45rem; opacity: .85; }
 .stamp a { text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--cream) 40%, transparent); text-underline-offset: 3px; }
 .foot-end nav { display: flex; gap: 1.5rem; }
-.foot-end nav a { opacity: .66; transition: opacity .3s ease; }
+.foot-end nav a { opacity: .85; transition: opacity .3s ease; }
 .foot-end nav a:hover { opacity: 1; }
 
 /* ---------- Motion ---------- */
@@ -485,10 +485,11 @@ svg { width: 1rem; height: 1rem; flex: none; }
 /* ---------- The name tag: a card on a lanyard in the homepage's hero, moved by public/js/tag.js ---------- */
 .hero-tagged { --ground: 7rem; --poke: 1rem; }
 .hero-tagged .ground { height: clamp(18rem, 50vw, 44rem); }
-.tag-straps { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+/* No size until tag.js gives it one, so it never lays out at a canvas's default 300×150 first */
+.tag-straps { position: absolute; top: 0; left: 0; z-index: 1; width: 0; height: 0; pointer-events: none; }
 /* The tag sits at the clip, where the straps meet; the script turns it about that point */
-.tag { --tag-ink: #1b46c6; --tag-paper: #fbf8ef; position: absolute; top: 0; left: 0; z-index: 3; width: 0; height: 0; perspective: 900px; transform-origin: 0 0; visibility: hidden; will-change: transform; }
-.tag[data-ready] { visibility: visible; }
+/* At rest the clip hangs here; tag.js reads this, hangs the straps to it, and moves the tag from it by transform */
+.tag { --tag-ink: #1b46c6; --tag-paper: #fbf8ef; position: absolute; top: 88px; left: 50%; z-index: 3; width: 0; height: 0; perspective: 900px; transform-origin: 0 0; will-change: transform; }
 .tag-clip { position: absolute; top: -.7rem; left: -.7rem; width: 1.4rem; height: 1.4rem; border: 3px solid #d9dde8; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(16, 44, 138, .35), 0 1px 0 rgba(16, 44, 138, .4); }
 .tag-clip::after { content: ""; position: absolute; top: 100%; left: 50%; width: .5rem; height: 1.15rem; margin-left: -.25rem; border-radius: 0 0 .2rem .2rem; background: linear-gradient(90deg, #aeb6c8, #f1f3f8 45%, #aeb6c8); }
 .tag-card { position: absolute; top: 14px; left: -7.5rem; width: 15rem; height: 22rem; scale: var(--tag-scale, 1); transform-style: preserve-3d; transform-origin: 50% 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; }
@@ -503,8 +504,7 @@ svg { width: 1rem; height: 1rem; flex: none; }
   background-size: 320% 100%, 100% 100%;
   background-position: calc(var(--glint, .62) * 100%) 0, 0 0;
   background-repeat: no-repeat;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(255, 255, 255, .14);
-  mix-blend-mode: screen; }
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(255, 255, 255, .14); }
 .tag-front { background: var(--tag-paper); color: var(--tag-ink); }
 .tag-band { position: relative; display: flex; flex: none; align-items: flex-end; justify-content: space-between; height: 3.7rem; padding: 0 1rem .65rem; background: var(--tag-ink); color: var(--tag-paper); font: 500 .8rem/1 var(--sans); letter-spacing: -.01em; }
 .tag-slot { position: absolute; top: .6rem; left: 50%; width: 3rem; height: .55rem; margin-left: -1.5rem; border-radius: .3rem; background: #102c8a; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45); }
@@ -514,9 +514,7 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .tag-body { display: flex; flex: 1; flex-direction: column; padding: 1rem 1rem .9rem; }
 .tag-top { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: .8rem; align-items: start; }
 .tag-photo { display: block; width: 5.4rem; height: 5.4rem; overflow: hidden; background: #f3e9d2; box-shadow: inset 0 0 0 1px rgba(27, 70, 198, .25); }
-.tag-photo .mix { border-radius: 0; pointer-events: none; animation: none; }
-/* The tag's photo is printed: just the stipple, with no lens to the photo over it */
-.tag-photo .mix-photo { display: none; }
+.tag-photo img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .tag-facts { display: grid; gap: .42rem; margin: 0; }
 .tag-facts dt { font: .56rem/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; opacity: .6; }
 .tag-facts dd { margin: 0; font-size: .74rem; font-weight: 520; line-height: 1.2; letter-spacing: -.01em; }
@@ -533,7 +531,7 @@ svg { width: 1rem; height: 1rem; flex: none; }
 @media (min-width: 64rem) {
   .hero-tagged .hero-words { align-items: flex-start; width: min(62%, 52rem); padding: 2rem var(--pad) calc(var(--ground) + 2.5rem); text-align: left; }
   .hero-tagged .statement { max-width: 11ch; }
-  .tag { --tag-scale: 1.12; }
+  .tag { --tag-scale: 1.12; top: clamp(110px, calc(16% + 7px), 176px); left: clamp(calc(7.5rem * 1.12 + 24px), 74.5%, calc(100% - 7.5rem * 1.12 - 40px)); }
   .hero-tagged .pitch { align-items: flex-start; }
   .hero-tagged .actions { justify-content: flex-start; }
 }

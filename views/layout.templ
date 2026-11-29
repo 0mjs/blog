@@ -73,12 +73,9 @@ templ Layout(seo SEO) {
 			<meta name="twitter:card" content={ preview(seo).Card }/>
 			<meta name="twitter:image" content={ siteConfig.BaseURL + preview(seo).URL }/>
 			<meta name="twitter:image:alt" content={ preview(seo).Alt }/>
-			if seo.Path == "/" {
-				<link rel="preload" href={ avatarURL } as="image" type="image/png" fetchpriority="high"/>
-			}
 			<link rel="preload" href="/assets/fonts/Geist/Geist.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
 			<link rel="preload" href="/assets/fonts/Geist/GeistMono.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
-			<link rel="stylesheet" href={ stylesheetURL }/>
+			@templ.Raw("<style>" + stylesheet + "</style>")
 		</head>
 		<body class={ templ.KV("landing", seo.Path == "/") }>
 			<a href="#content" class="skip-link">Skip to content</a>
@@ -154,7 +151,7 @@ templ topbar() {
 				<svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" stroke-linecap="round"></path></svg>
 				<svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" stroke-linejoin="round"></path></svg>
 			</button>
-			<a class="btn btn-small" href="https://carbonsoft.sh" target="_blank" rel="noopener">
+			<a class="btn btn-small" href="https://carbonsoft.sh" target="_blank" rel="noopener" aria-label="Carbon Software">
 				@carbonMark()
 				<span>Carbon Software</span>
 			</a>
@@ -235,8 +232,8 @@ templ footer() {
 // between the two.
 templ mixAvatar(class string) {
 	<span class={ "mix", class } aria-hidden="true">
-		<img src={ mixStippleURL } alt="" width="384" height="384" decoding="async"/>
-		<img class="mix-photo" src={ mixPhotoURL } alt="" width="384" height="384" decoding="async"/>
+		<img src={ mixStipple128URL } alt="" width="128" height="128" loading="lazy" decoding="async"/>
+		<img class="mix-photo" src={ mixPhoto128URL } alt="" width="128" height="128" loading="lazy" decoding="async"/>
 	</span>
 }
 

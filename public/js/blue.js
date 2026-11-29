@@ -2,7 +2,6 @@
 // The top bar is blue while it sits over the sky and cream once the page has moved on; a band turns blue while it
 // crosses the middle of the screen; and the hero's ground carries a painting printed in dots (stipple.js), the
 // portrait first and then a few scenes in turn.
-import { createStipple } from "./stipple.js";
 
 const BLUE = "#1b46c6";
 const CREAM = "#f3e9d2";
@@ -22,8 +21,7 @@ if (bar) {
 
 // The mixed portraits: the nearer the pointer, the larger the lens the photo shows through. It is full size over
 // the portrait itself and closes to nothing about 14 portrait-widths away.
-// (not the name tag's photo: it is printed on the card, and the lens moving over it looks like the hair moving)
-const mixes = [...document.querySelectorAll(".mix")].filter((el) => !el.closest(".tag"));
+const mixes = [...document.querySelectorAll(".mix")];
 if (mixes.length && matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   let frame = 0, px = -1e4, py = -1e4;
   const draw = () => {
@@ -54,7 +52,7 @@ if (mixes.length && matchMedia("(hover: hover)").matches && !matchMedia("(prefer
   addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(draw); }, { passive: true });
 }
 
-// The stipple, in the hero. Blue dots on cream; in dark mode the ground is night, so they print in cream.
+// The stipple, in the hero of the 404 page. Blue dots on cream; in dark mode the ground is night, so they print in cream.
 // The deck is our own illustrations, printed one after another: the caption under the picture says what it is and
 // links to it, and the arrow beside it prints the next. Changing the theme draws it again in the new inks.
 const canvas = document.querySelector(".stipple");
@@ -94,8 +92,11 @@ if (hero && canvas && ground) {
     setTimeout(label, still ? 0 : 900);
     wait();
   };
-  const start = () => {
+  // The engine is fetched only on pages that print (the 404); its versioned address is on the canvas
+  let createStipple = null;
+  const start = async () => {
     try {
+      createStipple ??= (await import(canvas.dataset.module)).createStipple;
       stipple?.destroy();
       stipple = createStipple(canvas, ground, hero, inks());
       if (deck.length) stipple.show([deck[at].src]);

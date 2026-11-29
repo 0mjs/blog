@@ -17,7 +17,9 @@ if (hero && tag && canvas) start();
 
 function start() {
   const card = tag.querySelector(".tag-card");
-  const pen = canvas.getContext("2d");
+  // The straps' canvas is small, so it is drawn on the CPU (willReadFrequently asks for that): a GPU-backed one
+  // makes the page wait on the GPU on every change, which on a machine without one is slow
+  const pen = canvas.getContext("2d", { willReadFrequently: true });
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const GRAVITY = 5200; // px/s², which gives a tag this long the period of a real one
@@ -29,12 +31,13 @@ function start() {
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   let W = 0, H = 0, dpr = 1;
-  let anchorX = 0, anchorY = -28, spread = 0, drop = 0, arm = 0;
+  let anchorX = 0, anchorY = -28, spread = 0, arm = 0;
   let points = [], rods = [], straps = [[], []];
   let A = null, B = null; // the clip, and the card's centre of mass
   let twist = 0, twistV = 0, lean = 0, lastVx = 0, jolt = 0, nod = 0;
   let grab = null; // { t, u, x, y }: where on the card it is held, and where the pointer is
   let frame = 0, last = 0, owed = 0, quiet = 0, seen = true, first = true;
+  let restX = 0, restY = 0, paper = { x: 0, w: 0, h: 0 };
 
   const point = (x, y, w) => {
     const p = { x, y, px: x, py: y, w };
@@ -44,27 +47,26 @@ function start() {
   // A strap link only pulls when it is taut; the card's rod holds its length both ways
   const rod = (a, b, taut = false) => rods.push({ a, b, taut, rest: Math.hypot(b.x - a.x, b.y - a.y) });
 
-  function build(first) {
+  function build() {
     const box = hero.getBoundingClientRect();
     W = box.width;
     H = box.height;
     const small = W < 1024;
     // The card can be drawn larger than it is laid out (--tag-scale); its weight hangs where it is drawn
     const scale = parseFloat(getComputedStyle(tag).getPropertyValue("--tag-scale")) || 1;
-    const cardW = card.offsetWidth * scale, cardH = card.offsetHeight * scale;
+    const cardH = card.offsetHeight * scale;
     spread = small ? 44 : 62;
-    drop = small ? 84 : clamp(H * 0.16, 104, 168);
-    anchorX = small ? W / 2 : clamp(W * 0.745, cardW / 2 + 24, W - cardW / 2 - 40);
     arm = CLIP + cardH * 0.58;
+    // Where it hangs at rest is the stylesheet's to say (so the page paints with the tag already in place, before
+    // this script has run): the clip is wherever the CSS put the tag, and the straps are cut to reach it. The
+    // script then only moves it from there, by transform.
+    const ax = (restX = tag.offsetLeft), ay = (restY = tag.offsetTop);
+    anchorX = ax;
+    const length = Math.hypot(spread, ay - anchorY);
 
     points = [];
     rods = [];
-    const length = Math.hypot(spread, drop - anchorY) * 1.035;
-    const restY = anchorY + Math.sqrt(length * length - spread * spread);
-    // On arrival the card is let go from a little to one side, so it swings to rest; after a resize it just hangs
-    const off = first && !still ? 0.3 : 0;
-    const ax = anchorX, ay = restY;
-    const bx = ax + Math.sin(off) * arm, by = ay + Math.cos(off) * arm;
+    const bx = ax, by = ay + arm;
 
     A = point(ax, ay, 0.55);
     B = point(bx, by, 0.1);
@@ -80,15 +82,28 @@ function start() {
       for (let i = 0; i < LINKS; i++) rods.push({ a: chain[i], b: chain[i + 1], taut: true, rest: length / LINKS });
       return chain;
     });
-    // A slight turn as it arrives
-    if (first && !still) twistV = 1.6;
+    // Let it take its weight before anything is drawn (webbing gives a little), then lift the whole rig by that
+    // much, so it rests exactly where the stylesheet hung it
+    for (let i = 0; i < 240; i++) step();
+    const sagX = A.x - ax, sagY = A.y - ay;
+    for (const p of points) {
+      p.x = p.px = p.x - sagX;
+      p.y = p.py = p.y - sagY;
+    }
+    twist = twistV = lean = nod = jolt = lastVx = 0;
 
+    // The straps can never reach further than their length from where they hang, so the canvas need only cover
+    // that, not the whole hero
+    const reach = spread + length + 14;
+    paper = { x: Math.round(anchorX - reach), w: Math.round(reach * 2), h: Math.round(anchorY + length + 14) };
     dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    pen.setTransform(dpr, 0, 0, dpr, 0, 0);
-    tag.dataset.ready = "";
-    wake();
+    if (canvas.width !== Math.round(paper.w * dpr) || canvas.height !== Math.round(paper.h * dpr)) {
+      canvas.width = Math.round(paper.w * dpr);
+      canvas.height = Math.round(paper.h * dpr);
+    }
+    Object.assign(canvas.style, { left: `${paper.x}px`, width: `${paper.w}px`, height: `${paper.h}px` });
+    pen.setTransform(dpr, 0, 0, dpr, -paper.x * dpr, 0);
+    draw();
   }
 
   // The card's own directions: along it (from the clip to its centre of mass) and across it
@@ -162,28 +177,30 @@ function start() {
   // the weave (a dash pattern, so they follow the strap round its curves), a dull sheen down the middle where it
   // rounds over, and a line of stitching.
   function strap(chain, face, edge) {
-    pen.beginPath();
-    pen.moveTo(chain[0].x, chain[0].y);
-    for (let i = 1; i < chain.length - 1; i++) {
-      const mx = (chain[i].x + chain[i + 1].x) / 2, my = (chain[i].y + chain[i + 1].y) / 2;
-      pen.quadraticCurveTo(chain[i].x, chain[i].y, mx, my);
-    }
-    const end = chain[chain.length - 1];
-    pen.lineTo(end.x, end.y);
-    pen.lineCap = "butt";
-    pen.lineJoin = "round";
+    const trace = (dy) => {
+      pen.beginPath();
+      pen.moveTo(chain[0].x, chain[0].y + dy);
+      for (let i = 1; i < chain.length - 1; i++) {
+        const mx = (chain[i].x + chain[i + 1].x) / 2, my = (chain[i].y + chain[i + 1].y) / 2;
+        pen.quadraticCurveTo(chain[i].x, chain[i].y + dy, mx, my + dy);
+      }
+      const end = chain[chain.length - 1];
+      pen.lineTo(end.x, end.y + dy);
+    };
     const layer = (width, style, dash = []) => {
       pen.lineWidth = width;
       pen.strokeStyle = style;
       pen.setLineDash(dash);
       pen.stroke();
     };
-    pen.save();
-    pen.shadowColor = "rgba(6, 14, 60, 0.3)";
-    pen.shadowBlur = 7;
-    pen.shadowOffsetY = 3;
+    pen.lineCap = "butt";
+    pen.lineJoin = "round";
+    // The shadow it casts: two soft strokes a little below (cheaper to draw than a blur)
+    trace(3);
+    layer(21, "rgba(6, 14, 60, 0.06)");
+    layer(17, "rgba(6, 14, 60, 0.1)");
+    trace(0);
     layer(15, edge);
-    pen.restore();
     layer(12.6, face);
     layer(12.6, "rgba(16, 44, 138, 0.035)", [0.5, 0.9]);
     layer(6, "rgba(255, 255, 255, 0.12)");
@@ -191,12 +208,12 @@ function start() {
   }
 
   function draw() {
-    pen.clearRect(0, 0, W, H);
+    pen.clearRect(paper.x, 0, paper.w, paper.h);
     // The strap behind is a shade darker than the one in front
     strap(straps[0], "#ddd2b8", "#cbbfa4");
     strap(straps[1], "#f3e9d2", "#ddd1b6");
     const turn = Math.atan2(B.y - A.y, B.x - A.x) - Math.PI / 2;
-    tag.style.transform = `translate3d(${A.x.toFixed(2)}px, ${A.y.toFixed(2)}px, 0) rotate(${turn.toFixed(4)}rad)`;
+    tag.style.transform = `translate3d(${(A.x - restX).toFixed(2)}px, ${(A.y - restY).toFixed(2)}px, 0) rotate(${turn.toFixed(4)}rad)`;
     card.style.transform = `rotateX(${lean.toFixed(4)}rad) rotateY(${twist.toFixed(4)}rad)`;
     // The light catches the face as it turns
     // At rest the streak sits towards the top corner; a swing or a turn slides it across the face
@@ -280,11 +297,12 @@ function start() {
     { passive: true },
   );
 
-  // A change of size hangs it afresh at rest (the observer's first report is only the size it already has)
-  new ResizeObserver(() => {
-    const box = hero.getBoundingClientRect();
-    if (first || (Math.abs(box.width - W) < 1 && Math.abs(box.height - H) < 1)) return;
-    build(false);
+  // A real change of size hangs it afresh at rest (not the observer's first report, which is only the size it
+  // already has, nor the pixel or two a late font can move things by)
+  new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect;
+    if (first || (Math.abs(width - W) < 1 && Math.abs(height - H) < 24)) return;
+    build();
   }).observe(hero);
   new IntersectionObserver(([entry]) => {
     seen = !!entry?.isIntersecting;
@@ -292,12 +310,18 @@ function start() {
   }).observe(hero);
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && wake());
 
-  // It is hung once the fonts are in, so the card has its real size, and swings in
-  const begin = () => {
-    if (!first) return;
-    first = false;
-    build(true);
-  };
-  if (document.fonts?.status === "loaded") begin();
-  else (document.fonts?.ready ?? Promise.resolve()).then(begin);
+  // The card's size is set in rem, not by its text, so it can be hung straight away. It hangs still until the
+  // page is first touched, moused or scrolled; then the air moves and it swings a little.
+  build();
+  first = false;
+  if (!still) {
+    const stir = () => {
+      for (const type of ["pointermove", "pointerdown", "scroll", "keydown"]) removeEventListener(type, stir);
+      if (grab) return;
+      B.px = B.x - (W < 1024 ? 1.8 : 2.6);
+      twistV += 1.6;
+      wake();
+    };
+    for (const type of ["pointermove", "pointerdown", "scroll", "keydown"]) addEventListener(type, stir, { passive: true });
+  }
 }

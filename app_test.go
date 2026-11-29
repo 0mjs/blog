@@ -8,6 +8,7 @@ import (
 	"image/png"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -153,7 +154,7 @@ func TestFontsArePreloadedAndCached(t *testing.T) {
 	}
 }
 
-func TestHomepageImageIsPreloadedAndCached(t *testing.T) {
+func TestStylesheetIsInlinedAndAssetsAreKept(t *testing.T) {
 	app, err := newApp()
 	if err != nil {
 		t.Fatal(err)
@@ -161,14 +162,43 @@ func TestHomepageImageIsPreloadedAndCached(t *testing.T) {
 
 	home := httptest.NewRecorder()
 	app.ServeHTTP(home, httptest.NewRequest(http.MethodGet, "/", nil))
-	if !strings.Contains(home.Body.String(), `rel="preload" href="`+versionedAsset(t, "image/matt.png")+`" as="image"`) {
-		t.Fatal("homepage does not preload matt.png")
+	css, err := publicfs.FS.ReadFile("app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(home.Body.String(), "<style>"+string(css)+"</style>") {
+		t.Fatal("homepage does not inline app.css")
+	}
+	if strings.Contains(home.Body.String(), `rel="stylesheet"`) {
+		t.Fatal("homepage still links a stylesheet")
+	}
+	if strings.Contains(home.Body.String(), `as="image"`) {
+		t.Fatal("homepage preloads an image; nothing above the fold needs one")
 	}
 
-	image := httptest.NewRecorder()
-	app.ServeHTTP(image, httptest.NewRequest(http.MethodGet, "/assets/image/matt.png", nil))
-	if got := image.Header().Get("Cache-Control"); got != "public, max-age=86400, stale-while-revalidate=604800" {
-		t.Fatalf("image Cache-Control=%q", got)
+	asset := httptest.NewRecorder()
+	app.ServeHTTP(asset, httptest.NewRequest(http.MethodGet, versionedAsset(t, "js/tag.js"), nil))
+	if got := asset.Header().Get("Cache-Control"); got != "public, max-age=31536000, immutable" {
+		t.Fatalf("asset Cache-Control=%q", got)
+	}
+}
+
+// Assets are cached for a year, so a page must only ever ask for one by its versioned address (fonts aside,
+// which never change).
+func TestPagesOnlyReferenceVersionedAssets(t *testing.T) {
+	app, err := newApp()
+	if err != nil {
+		t.Fatal(err)
+	}
+	unversioned := regexp.MustCompile(`/assets/[^"'\s)?]+(?:["'\s)])`)
+	for _, path := range []string{"/", "/blog", "/blog/hex-editing", "/no-such-page"} {
+		page := httptest.NewRecorder()
+		app.ServeHTTP(page, httptest.NewRequest(http.MethodGet, path, nil))
+		for _, ref := range unversioned.FindAllString(page.Body.String(), -1) {
+			if !strings.HasPrefix(ref, "/assets/fonts/") {
+				t.Errorf("%s references %s without a version", path, ref)
+			}
+		}
 	}
 }
 
@@ -193,9 +223,9 @@ func TestVersionedAssetsAndFavicons(t *testing.T) {
 		name string
 		size int
 	}{
-		{"app.css", 0},
-		{"image/matt.png", 1254},
-		{"image/pocket-oranges.jpg", 0},
+		{"image/pocket-oranges-64.webp", 0},
+		{"js/tag.js", 0},
+		{"js/blue.js", 0},
 		{"favicon.ico", 0},
 		{"favicon-16x16.png", 16},
 		{"favicon-32x32.png", 32},
