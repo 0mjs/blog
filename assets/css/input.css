@@ -102,6 +102,23 @@ svg { width: 1rem; height: 1rem; flex: none; }
 .statement { margin: 0; max-width: min(92vw, 60rem); font-size: clamp(2.6rem, 6.4vw, 6rem); font-weight: 350; line-height: 1.02; letter-spacing: -.048em; text-wrap: balance; }
 .statement .word { display: inline-block; animation: word-in 1.2s var(--ease-out) both; animation-delay: calc(250ms + var(--i, 0) * 60ms); }
 @keyframes word-in { from { opacity: 0; transform: translateY(.45em); } }
+/* Slogans: stacked in one place. The one on show flows up word by word; the one leaving drifts up and away */
+.slogans { display: grid; justify-items: center; }
+.slogan { grid-area: 1 / 1; align-self: center; }
+.slogan[data-state="idle"] { visibility: hidden; }
+.slogan[data-state="idle"] .word { animation: none; opacity: 0; }
+.slogan[data-state="in"] .word { animation: word-in 1.1s var(--ease-out) both; animation-delay: calc(250ms + var(--i, 0) * 70ms); }
+.slogan[data-state="out"] .word { animation: word-out .55s ease both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes word-out { to { opacity: 0; transform: translateY(-.35em); filter: blur(3px); } }
+/* Ten short rules; the one on show is longer and fills as its time runs */
+.slogan-marks { display: flex; margin-top: -.75rem; animation: by-in 1s var(--ease-out) .9s both; }
+.slogan-marks button { width: 1.375rem; height: 1.75rem; padding: 0 .2rem; border: 0; background: none; cursor: pointer; transition: width .6s var(--ease-out); }
+.slogan-marks button[aria-current="true"] { width: 3rem; }
+.slogan-marks button > span { position: relative; display: block; height: 2px; overflow: hidden; background: color-mix(in oklab, var(--white) 30%, transparent); }
+.slogan-marks button:hover > span { background: color-mix(in oklab, var(--white) 55%, transparent); }
+.slogan-marks button[aria-current="true"] > span::after { content: ""; position: absolute; inset: 0; background: var(--white); transform-origin: left; animation: slogan-hold var(--hold, 4.2s) linear both; }
+.slogans:hover ~ .slogan-marks button > span::after, .slogan-marks:hover button > span::after { animation-play-state: paused; }
+@keyframes slogan-hold { from { transform: scaleX(0); } }
 .by { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem .7rem; margin: -.5rem 0 0; font-size: 14px; animation: by-in 1s var(--ease-out) .8s both; }
 @keyframes by-in { from { opacity: 0; transform: translateY(6px); } }
 .who { font-weight: 560; }
