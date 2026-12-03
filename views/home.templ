@@ -64,8 +64,7 @@ templ Home(posts []*model.Post, projects []model.Project) {
 // thrown and brushed past. The back shows when it spins.
 templ nameTag() {
 	<canvas class="tag-straps" aria-hidden="true"></canvas>
-	<div class="tag" role="img" aria-label={ siteName + "'s name tag. Software engineer, founder of Carbon Software, Northern Ireland." }>
-		<span class="tag-clip" aria-hidden="true"></span>
+	<div class="tag" role="img" aria-label={ siteName + "'s name tag. Software Engineer, founder of Carbon Software, Belfast." }>
 		<div class="tag-card">
 			<div class="tag-face tag-front" aria-hidden="true">
 				<div class="tag-band">
@@ -80,13 +79,18 @@ templ nameTag() {
 					<div class="tag-top">
 						<span class="tag-photo"><img src={ mixStipple128URL } srcset={ mixStipple128URL + " 128w, " + mixStippleURL + " 224w" } sizes="(min-width: 64rem) 6.05rem, 4.6rem" alt="" width="128" height="128"/></span>
 						<dl class="tag-facts">
-							<div><dt>role</dt><dd>Software engineer</dd></div>
+							<div><dt>role</dt><dd>Software Engineer</dd></div>
 							<div><dt>company</dt><dd>Carbon Software</dd></div>
-							<div><dt>base</dt><dd>Northern Ireland</dd></div>
+							<div><dt>base</dt><dd>Belfast</dd></div>
 						</dl>
 					</div>
-					<p class="tag-hello">hello, my name is</p>
-					<p class="tag-name">Matt<br/>Stevenson</p>
+					<div class="tag-who">
+						<p class="tag-hello">hello, my name is</p>
+						<p class="tag-name">Matt<br/>Stevenson</p>
+						<span class="tag-seal">
+							@mMark()
+						</span>
+					</div>
 					<div class="tag-foot">
 						<span class="tag-bytes">6D 61 74 74</span>
 						<span class="tag-bars"></span>
@@ -94,11 +98,14 @@ templ nameTag() {
 				</div>
 			</div>
 			<div class="tag-face tag-back" aria-hidden="true">
+				<span class="tag-slot"></span>
 				@mMark()
 				<p>Software, mostly on purpose.</p>
 				<small>{ "if found, return to mattjs.me" }</small>
+				<span class="tag-bars"></span>
 			</div>
 		</div>
+		<span class="tag-clip" aria-hidden="true"></span>
 	</div>
 	<script type="module" src={ tagScriptURL }></script>
 }

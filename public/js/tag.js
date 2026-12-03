@@ -7,8 +7,9 @@
 // showing either side.
 //
 // It can be picked up and thrown (the grabbed spot follows the pointer with the card's weight, and the card pivots
-// about it) and tapped to turn it over. A pointer sweeping past stirs it slightly and a scroll makes it nod. Once it has settled the loop stops until something
-// touches it again.
+// about it) and tapped to turn it over. A pointer sweeping past stirs it slightly and a scroll makes it nod. The
+// straps do not stretch: pulled past their reach the clip stops, and the card swings from it. Once it has settled
+// the loop stops until something touches it again.
 
 const hero = document.querySelector(".hero-tagged");
 const tag = hero?.querySelector(".tag");
@@ -27,17 +28,19 @@ function start() {
   const STEP = 1 / 120; // one step of the simulation, in seconds
   const ROUNDS = 12; // times the constraints are settled per step
   const LINKS = 11; // links in each strap
-  const CLIP = 14; // from the clip's ring down to the card's top edge, px
+  const CLIP = 22; // from where the straps meet down to the card's top edge, px at the card's own scale
+  const WIDE = 19; // a strap's width, px
+  const PRINT = "mattjs.me"; // what is printed along the straps
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   let W = 0, H = 0, dpr = 1;
-  let anchorX = 0, anchorY = -28, spread = 0, arm = 0;
+  let anchorX = 0, anchorY = -28, spread = 0, arm = 0, reach = 0;
   let points = [], rods = [], straps = [[], []];
   let A = null, B = null; // the clip, and the card's centre of mass
   let twist = 0, twistV = 0, lean = 0, lastVx = 0, jolt = 0, nod = 0;
   let grab = null; // { t, u, x, y }: where on the card it is held, and where the pointer is
   let frame = 0, last = 0, owed = 0, quiet = 0, seen = true, first = true;
-  let restX = 0, restY = 0, paper = { x: 0, w: 0, h: 0 };
+  let restX = 0, restY = 0, paper = { x: 0, w: 0, h: 0 }, wordWide = 0;
 
   const point = (x, y, w) => {
     const p = { x, y, px: x, py: y, w };
@@ -56,13 +59,13 @@ function start() {
     const scale = parseFloat(getComputedStyle(tag).getPropertyValue("--tag-scale")) || 1;
     const cardH = card.offsetHeight * scale;
     spread = small ? 44 : 62;
-    arm = CLIP + cardH * 0.58;
+    arm = CLIP * scale + cardH * 0.58;
     // Where it hangs at rest is the stylesheet's to say (so the page paints with the tag already in place, before
     // this script has run): the clip is wherever the CSS put the tag, and the straps are cut to reach it. The
     // script then only moves it from there, by transform.
     const ax = (restX = tag.offsetLeft), ay = (restY = tag.offsetTop);
     anchorX = ax;
-    const length = Math.hypot(spread, ay - anchorY);
+    const length = (reach = Math.hypot(spread, ay - anchorY));
 
     points = [];
     rods = [];
@@ -94,8 +97,8 @@ function start() {
 
     // The straps can never reach further than their length from where they hang, so the canvas need only cover
     // that, not the whole hero
-    const reach = spread + length + 14;
-    paper = { x: Math.round(anchorX - reach), w: Math.round(reach * 2), h: Math.round(anchorY + length + 14) };
+    const far = spread + length + WIDE;
+    paper = { x: Math.round(anchorX - far), w: Math.round(far * 2), h: Math.round(anchorY + length + WIDE) };
     dpr = Math.min(devicePixelRatio || 1, 2);
     if (canvas.width !== Math.round(paper.w * dpr) || canvas.height !== Math.round(paper.h * dpr)) {
       canvas.width = Math.round(paper.w * dpr);
@@ -150,12 +153,27 @@ function start() {
         const { ex, ey, nx, ny } = frameOf();
         const gx = A.x + ex * arm * grab.t + nx * grab.u, gy = A.y + ey * arm * grab.t + ny * grab.u;
         const dx = grab.hx - gx, dy = grab.hy - gy;
-        const wa = 1 - grab.t, wb = grab.t, sum = wa * wa + wb * wb;
+        // (held below its centre of mass the clip takes no share: a lever's push the other way would, with the hand
+        // out of the straps' reach, walk the clip off up the page)
+        const wa = Math.max(0, 1 - grab.t), wb = grab.t, sum = wa * wa + wb * wb;
         A.x += (dx * wa) / sum;
         A.y += (dy * wa) / sum;
         B.x += (dx * wb) / sum;
         B.y += (dy * wb) / sum;
       }
+      // Webbing does not stretch. However hard it is pulled, the clip stays within a strap's length of each place
+      // the straps hang from, and the card stays its own length from the clip
+      for (const chain of straps) {
+        const hung = chain[0];
+        const dx = A.x - hung.x, dy = A.y - hung.y, d = Math.hypot(dx, dy);
+        if (d > reach) {
+          A.x = hung.x + (dx / d) * reach;
+          A.y = hung.y + (dy / d) * reach;
+        }
+      }
+      const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1e-6;
+      B.x = A.x + (dx / d) * arm;
+      B.y = A.y + (dy / d) * arm;
     }
 
     // The twist about the strap: a spring to whichever side is nearer flat, front or back. Sideways jolts at the
@@ -173,19 +191,28 @@ function start() {
     nod *= 0.955;
   }
 
-  // A strap is woven webbing: a soft shadow under it, hemmed edges a shade darker than the face, fine ribs across
-  // the weave (a dash pattern, so they follow the strap round its curves), a dull sheen down the middle where it
-  // rounds over, and a line of stitching.
-  function strap(chain, face, edge) {
-    const trace = (dy) => {
+  // A strap is woven webbing with the site's address printed along it: a soft shadow under it, hems a shade darker
+  // than the face, fine ribs across the weave (a dash pattern, so they follow the strap round its curves), a dull
+  // sheen where it rounds over, and a row of stitches down each hem.
+  function strap(chain, face, edge, ink, turned) {
+    const last = chain.length - 1;
+    // The strap's line, moved `aside` px across itself and `down` px
+    const trace = (aside, down = 0) => {
+      const at = (i) => {
+        const a = chain[Math.max(0, i - 1)], b = chain[Math.min(last, i + 1)];
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+        return [chain[i].x - (dy / d) * aside, chain[i].y + (dx / d) * aside + down];
+      };
       pen.beginPath();
-      pen.moveTo(chain[0].x, chain[0].y + dy);
-      for (let i = 1; i < chain.length - 1; i++) {
-        const mx = (chain[i].x + chain[i + 1].x) / 2, my = (chain[i].y + chain[i + 1].y) / 2;
-        pen.quadraticCurveTo(chain[i].x, chain[i].y + dy, mx, my + dy);
+      let [x, y] = at(0);
+      pen.moveTo(x, y);
+      for (let i = 1; i < last; i++) {
+        [x, y] = at(i);
+        const [nx, ny] = at(i + 1);
+        pen.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
       }
-      const end = chain[chain.length - 1];
-      pen.lineTo(end.x, end.y + dy);
+      [x, y] = at(last);
+      pen.lineTo(x, y);
     };
     const layer = (width, style, dash = []) => {
       pen.lineWidth = width;
@@ -196,22 +223,50 @@ function start() {
     pen.lineCap = "butt";
     pen.lineJoin = "round";
     // The shadow it casts: two soft strokes a little below (cheaper to draw than a blur)
-    trace(3);
-    layer(21, "rgba(6, 14, 60, 0.06)");
-    layer(17, "rgba(6, 14, 60, 0.1)");
+    trace(0, 3.5);
+    layer(WIDE + 7, "rgba(6, 14, 60, 0.06)");
+    layer(WIDE + 3, "rgba(6, 14, 60, 0.1)");
     trace(0);
-    layer(15, edge);
-    layer(12.6, face);
-    layer(12.6, "rgba(16, 44, 138, 0.035)", [0.5, 0.9]);
-    layer(6, "rgba(255, 255, 255, 0.12)");
-    layer(0.9, "rgba(16, 44, 138, 0.2)", [2.2, 2.4]);
+    layer(WIDE, edge);
+    layer(WIDE - 2.6, face);
+    layer(WIDE - 2.6, "rgba(16, 44, 138, 0.05)", [0.6, 1]);
+    layer(WIDE * 0.42, "rgba(255, 255, 255, 0.13)");
+    for (const side of [-1, 1]) {
+      trace(side * (WIDE / 2 - 2.7));
+      layer(0.8, "rgba(16, 44, 138, 0.24)", [2.4, 2.2]);
+    }
+    // The print: the address, repeated down the strap and turned to lie along it. It is one length of webbing
+    // looped round the neck, so what reads down one side reads up the other.
+    pen.fillStyle = ink;
+    let run = 0, next = 34;
+    for (let i = 0; i < last; i++) {
+      const a = chain[i], b = chain[i + 1];
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
+      while (next <= run + d) {
+        // None so near the clip that the crimp would cut it short
+        if (reach - next > wordWide / 2 + 16) {
+          const t = (next - run) / d;
+          pen.save();
+          pen.translate(a.x + dx * t, a.y + dy * t);
+          pen.rotate(Math.atan2(dy, dx) + (turned ? Math.PI : 0));
+          pen.fillText(PRINT, 0, 0.4);
+          pen.restore();
+        }
+        next += wordWide + 18;
+      }
+      run += d;
+    }
   }
 
   function draw() {
     pen.clearRect(paper.x, 0, paper.w, paper.h);
+    pen.font = '600 8.5px "Geist Mono", ui-monospace, monospace';
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    wordWide = pen.measureText(PRINT).width;
     // The strap behind is a shade darker than the one in front
-    strap(straps[0], "#ddd2b8", "#cbbfa4");
-    strap(straps[1], "#f3e9d2", "#ddd1b6");
+    strap(straps[0], "#ddd2b8", "#c9bda2", "rgba(27, 70, 198, 0.62)", false);
+    strap(straps[1], "#f3e9d2", "#dbcfb4", "rgba(27, 70, 198, 0.86)", true);
     const turn = Math.atan2(B.y - A.y, B.x - A.x) - Math.PI / 2;
     tag.style.transform = `translate3d(${(A.x - restX).toFixed(2)}px, ${(A.y - restY).toFixed(2)}px, 0) rotate(${turn.toFixed(4)}rad)`;
     card.style.transform = `rotateX(${lean.toFixed(4)}rad) rotateY(${twist.toFixed(4)}rad)`;
@@ -314,6 +369,8 @@ function start() {
   // page is first touched, moused or scrolled; then the air moves and it swings a little.
   build();
   first = false;
+  // The straps' print is set in Geist Mono; if that arrives after the first drawing, draw again in it
+  document.fonts?.ready.then(() => !frame && draw());
   if (!still) {
     const stir = () => {
       for (const type of ["pointermove", "pointerdown", "scroll", "keydown"]) removeEventListener(type, stir);
