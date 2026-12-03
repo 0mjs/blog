@@ -64,7 +64,7 @@ templ Home(posts []*model.Post, projects []model.Project) {
 // thrown and brushed past. The back shows when it spins.
 templ nameTag() {
 	<canvas class="tag-straps" aria-hidden="true"></canvas>
-	<div class="tag" role="img" aria-label={ siteName + "'s name tag. Software Engineer, founder of Carbon Software, Belfast." }>
+	<div class="tag" role="img" aria-label={ siteName + "'s name tag. Software Engineer, founder of Carbon Software, Belfast. Its QR code opens carbonsoft.sh." }>
 		<div class="tag-card">
 			<div class="tag-face tag-front" aria-hidden="true">
 				<div class="tag-band">
@@ -92,8 +92,11 @@ templ nameTag() {
 						</span>
 					</div>
 					<div class="tag-foot">
-						<span class="tag-bytes">6D 61 74 74</span>
-						<span class="tag-bars"></span>
+						<p class="tag-scan">
+							<span class="tag-bytes">6D 61 74 74</span>
+							<span>{ "scan · carbonsoft.sh" }</span>
+						</p>
+						@tagQR()
 					</div>
 				</div>
 			</div>
@@ -102,12 +105,16 @@ templ nameTag() {
 				@mMark()
 				<p>Software, mostly on purpose.</p>
 				<small>{ "if found, return to mattjs.me" }</small>
-				<span class="tag-bars"></span>
 			</div>
 		</div>
 		<span class="tag-clip" aria-hidden="true"></span>
 	</div>
 	<script type="module" src={ tagScriptURL }></script>
+}
+
+// tagQR is a working QR code for carbonsoft.sh (views/qr.go), printed in the card's ink on its paper.
+templ tagQR() {
+	<svg class="tag-qr" viewBox={ "0 0 " + tagQRSize + " " + tagQRSize } fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d={ tagQRPath }></path></svg>
 }
 
 // words sets a line as separate words, so each can rise into place in turn (from n onwards).
